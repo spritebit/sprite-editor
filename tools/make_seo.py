@@ -33,8 +33,9 @@ PAGES = [
         'prio': '1.0',
         'freq': 'monthly',
         'title': 'Startseite',
-        'desc': 'Zum Ausprobieren: ein kleines Raster zum Malen und Paletten '
-                'zum Umfärben, dazu der Weg zu Editor und Desktop-App.',
+        'desc': 'Der Editor auf einen Blick: von der gemalten Figur zur '
+                'Animation, ein Raster zum Ausprobieren, dazu der Weg zu '
+                'Editor und Desktop-App.',
     },
     {
         'path': '/editor.html',
@@ -51,7 +52,8 @@ PAGES = [
         'prio': '0.8',
         'freq': 'monthly',
         'title': 'Funktionen',
-        'desc': 'Alle Werkzeuge im Überblick und der Weg vom Foto zum Sprite.',
+        'desc': 'Alle Werkzeuge im Überblick, der Weg vom Foto zum Sprite und '
+                'eine Skizze, die zu Pixel-Art wird.',
     },
     {
         'path': '/export.html',

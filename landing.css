@@ -5,7 +5,7 @@
    Kein JavaScript, keine externen Ressourcen.
 
    Aufbau:  1 Tokens · 2 Basis · 3 Bausteine · 4 Baender · 5 Kopfzeile
-            6 Buehne (Himmel, Ebenen, Figuren) · 7 Hero
+            6 Buehne (Himmel, Ebenen) · 7 Knoepfe
             8 Station 01 Pixel · 9 Station 02 Farbe · 10 Station 03 Werkzeug
             11 Station 05 Export · 12 Abschluss · 13 Fuss
             14 Responsive · 15 Keyframes · 16 Reduzierte Bewegung
@@ -148,8 +148,6 @@ h3 { font-size: var(--fs-h3); line-height: 1.3; letter-spacing: -0.01em; }
   h1 { font-size: 32px; }
   h2 { font-size: 24px; }
 }
-
-.h2--mono { letter-spacing: 0.02em; }
 
 p  { margin: 0; }
 ul, ol, dl, dd { margin: 0; padding: 0; }
@@ -422,12 +420,7 @@ kbd {
 
 /* ══ 6 · Buehne ═════════════════════════════════════════════════════
    Die Handschrift stammt aus dem Stream-Overlay des Autors:
-   endlos scrollende Ebenen (scrollHalf), Flattern als Frame-Wechsel
-   ueber opacity, und Figuren in drei verschachtelten Ebenen, weil
-   drei Bewegungen gleichzeitig auf `transform` laufen:
-     .actor       Standort + Wandern    translateX
-     .actor-face  Zentrierung + Drehung translateX(-50%) scaleX
-     .actor-body  Wippen                translateY
+   endlos scrollende Ebenen und Flattern als Frame-Wechsel ueber opacity.
    ═══════════════════════════════════════════════════════════════ */
 .stage {
   position: relative;
@@ -476,7 +469,9 @@ kbd {
 /* Alle Kulissenbaender teilen diese Basis. Skyline und Baeume stehen
    bewusst still: sie fuellen die halbe Breite, und ein dauerndes
    Seitwaertsziehen nimmt beim Lesen den Blick mit. Nur die Wolken ziehen
-   noch, so langsam dass es beim Lesen nicht auffaellt. */
+   noch, so langsam dass es beim Lesen nicht auffaellt. Ausnahme: im Kopf
+   der Startseite ziehen die Baeume an der laufenden Figur vorbei
+   (.layer--trees, Abschnitt 19). */
 .layer {
   position: absolute;
   left: 0;
@@ -489,56 +484,43 @@ kbd {
   will-change: background-position;
 }
 
-/* Die Wolken-PNG ist neutralgrau. Der Filter faerbt sie warm an, damit sie
-   im Abendlicht stehen statt als Smogbaenke davor. */
+/* Alle Bilder der Kulisse kommen aus tools/make_scene.py, im Stil der Figur.
+   --px ist die Pixelgröße: Figur, Bäume, Stadt und Tiere teilen sie sich,
+   darum nur hier ändern und nie einzelne Teile anders vergrößern. */
+.stage { --px: 6px; }
+
 .layer--clouds {
   top: 8%;
-  height: 120px;
-  background-image: url("assets/landing/clouds.png");
-  background-size: 900px 120px;
+  height: calc(var(--px) * 20);
+  background-image: url("assets/landing/scene-clouds.png");
+  background-size: calc(var(--px) * 150) auto;
   opacity: 0.5;
-  filter: brightness(0.9) saturate(0.4) hue-rotate(160deg);
   animation-name: driftClouds;
   animation-duration: 620s;   /* gut zehn Minuten je Durchlauf: sichtbar
                                  nur, wenn man hinsieht */
 }
-/* Gegen einen hellen Horizont gehoert die Stadt als dunkle Silhouette —
-   abgedunkelt und ins Violette gezogen, statt grau davorzustehen. */
 .layer--skyline {
   bottom: 0;
-  height: 204px;
-  background-image: url("assets/landing/skyline.png");
-  background-size: 640px 204px;
-  opacity: 0.85;
-  filter: brightness(0.32) saturate(0.7) hue-rotate(170deg);
+  height: calc(var(--px) * 34);
+  background-image: url("assets/landing/scene-city.png");
+  background-size: calc(var(--px) * 160) auto;
 }
-.layer--deco-far {
-  bottom: 34px;
-  height: 76px;
-  background-image: url("assets/landing/deco-band.png");
-  background-size: 340px 76px;
-  opacity: 0.62;
-  filter: brightness(0.5) saturate(0.75) sepia(0.3) hue-rotate(-8deg);
-  transform: scaleX(-1);
-}
-.layer--deco-near {
-  bottom: 22px;
-  height: 152px;
-  background-image: url("assets/landing/deco-band.png");
-  background-size: 680px 152px;
-  filter: saturate(1.1) sepia(0.12);
+/* Die unterste Zeile steckt in der Wiese. */
+.layer--trees {
+  bottom: calc(var(--meadow) - var(--px));
+  height: calc(var(--px) * 32);
+  background-image: url("assets/landing/scene-trees.png");
+  background-size: calc(var(--px) * 200) auto;
 }
 
+.stage { --meadow: calc(var(--px) * 7); }
 .scene-ground {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 44px;
-  background:
-    linear-gradient(to bottom,
-      var(--leaf) 0 3px,
-      var(--leaf-deep) 3px 14px,
-      var(--ground) 14px 100%);
+  height: var(--meadow);
+  background: var(--ground) url("assets/landing/scene-ground.png") 0 0 / calc(var(--px) * 200) auto repeat-x;
+  image-rendering: pixelated;
 }
 
 /* --- Vogel: zwei PNG-Frames, per opacity umgeschaltet ------------ */
@@ -569,55 +551,9 @@ kbd {
 .bird img:first-child { opacity: 1; animation-name: flapFrameA; }
 .bird img:last-child  { opacity: 0; animation-name: flapFrameB; }
 
-.bird--hero { --top: 22%; --bw: 68px; --bh: 28px; --every: 38s; --delay: 3s; }
-.bird--far  { --top: 16%; --bw: 51px; --bh: 21px; --every: 29s; --delay: 7s; --flap: 0.5s; }
+.bird--hero { --top: 22%; --bw: calc(var(--px) * 13); --bh: calc(var(--px) * 10); --every: 38s; --delay: 3s; }
 
-/* --- Figuren ---------------------------------------------------- */
-.actor {
-  position: absolute;
-  left: var(--x, 50%);
-  bottom: var(--base, 12px);
-  z-index: 2;
-  will-change: transform;
-}
-/* Der Hund im Hero. z-index 1 haelt ihn hinter dem Lese-Schleier, damit
-   der Text vorn bleibt und lesbar ueber ihm liegt. */
-.actor--hero { z-index: 1; }
-
-.actor--walk {
-  animation: actorWander var(--walk-dur, 30s) ease-in-out infinite;
-}
-.actor-face {
-  display: block;
-  transform: translateX(-50%) scaleX(var(--face, 1));
-}
-/* Die Blickrichtung kippt als harte Stufe. Interpoliert man scaleX,
-   wird das Sprite beim Wenden durch die Nullbreite gequetscht. */
-.actor--walk .actor-face {
-  animation: actorTurn var(--walk-dur, 30s) linear infinite;
-}
-.actor-body {
-  display: block;
-  width: auto;
-  height: calc(var(--h, 100px) * var(--actor-scale, 1));
-  image-rendering: pixelated;
-  animation: actorBob var(--bob-dur, 2.6s) ease-in-out infinite alternate;
-  animation-delay: var(--bob-delay, 0s);
-}
-
-/* ── 7 · Hero ───────────────────────────────────────────────────── */
-.stage--hero { border-bottom: 1px solid var(--line); }
-.stage--hero .stage-inner {
-  padding-block: clamp(3.5rem, 9vw, 7rem) clamp(4.5rem, 11vw, 8.5rem);
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-.hero-text .lead { color: var(--text); }
+/* ── 7 · Knoepfe auf der Kulisse ───────────────────────────────────────────────────── */
 
 /* Text auf der Kulisse: der Schleier allein reicht nicht, wenn dahinter die
    helle Skyline steht. Eine Stufe heller plus ein weicher Schatten haelt
@@ -640,12 +576,6 @@ kbd {
   gap: var(--sp-2) var(--sp-3);
   margin-bottom: var(--sp-5);
 }
-.cta-gh { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2); }
-/* Im Kopf stehen die zwei großen Knöpfe untereinander — gleich breit wirkt ruhiger. */
-.hero-cta .cta-row { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 0; }
-.hero-cta .cta-row .btn { justify-content: center; }
-.hero-cta { align-self: center; max-width: 30rem; }
-.hero-cta .dl-help { margin-top: 0; }
 .cta-sub .btn { color: var(--text-muted); }
 .cta-sub .btn:hover { color: var(--text); }
 /* Unterstützen: dieselbe ruhige Form, nur mit warmem Akzent. */
@@ -709,42 +639,7 @@ kbd {
 }
 .dl-help b { color: var(--text); }
 .dl-help code { font-size: 0.95em; color: var(--text); }
-/* Die Box darf über den Rand des Kopfbereichs ragen; die Kulisse selbst
-   bleibt beschnitten. */
-.stage--hero { overflow: visible; }
-.stage--hero .scene { overflow: hidden; }
 .hero-platforms + .hero-platforms { margin-top: calc(-1 * var(--sp-4)); }
-.hero-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin: var(--sp-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.hero-chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.3em 0.75em;
-  background: rgba(12, 19, 34, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--r-sm);
-  color: var(--text);
-  font: 600 var(--fs-xs)/1.4 var(--mono);
-  backdrop-filter: blur(2px);
-}
-.hero-chips li::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: var(--ramp-1);
-  box-shadow: 0 0 6px currentColor;
-}
-.hero-chips li:nth-child(2)::before { background: var(--ramp-2); }
-.hero-chips li:nth-child(3)::before { background: var(--ramp-3); }
-.hero-chips li:nth-child(4)::before { background: var(--ramp-4); }
-.hero-chips li:nth-child(5)::before { background: var(--primary); }
 
 /* Das leere Raster — der Anfang von allem. */
 .raster-card {
@@ -972,7 +867,6 @@ kbd {
   gap: var(--sp-4);
   margin-top: var(--sp-7);
 }
-.tools--three { margin-top: 0; }
 .tool {
   display: flex;
   flex-direction: column;
@@ -1003,80 +897,11 @@ kbd {
   line-height: 1.55;
 }
 
-/* Filmstreifen in der Animations-Karte: vier Frames, der aktive leuchtet,
-   rechts läuft das Ergebnis. Zwei Bilder aus der Kulisse, abwechselnd.
-   Hintergrund ist das Transparenz-Karo wie in der Zeichenfläche des Editors.
-   Die Frames teilen sich den Platz (Raster mit 1fr), statt feste Breiten zu
-   verlangen — sonst ragte die Vorschau in schmalen Karten über den Rand. */
-.filmstrip {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-width: 0;
-  padding: var(--sp-3);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-}
-.film-frames {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: calc(4 * 44px + 3 * 4px);
-}
-.ff,
-.film-play {
-  display: grid;
-  place-items: center;
-  /* Das helle Karo der Zeichenfläche (Editor: „Hell“) — auf dem dunklen
-     verschwänden die schwarzen Vogel-Silhouetten. */
-  background-color: #ffffff;
-  background-image:
-    linear-gradient(45deg, #d8d8d8 25%, transparent 25%),
-    linear-gradient(-45deg, #d8d8d8 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #d8d8d8 75%),
-    linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
-  background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-}
-.ff {
-  height: 30px;
-  min-width: 0;
-  animation: filmCur 1.6s step-end infinite;
-}
-.ff:nth-child(2) { animation-delay: -1.2s; }
-.ff:nth-child(3) { animation-delay: -0.8s; }
-.ff:nth-child(4) { animation-delay: -0.4s; }
-.ff:first-child { border-color: var(--accent); }
-.ff img { width: 34px; max-width: 90%; height: auto; image-rendering: pixelated; }
-.film-play {
-  flex: none;
-  width: 64px;
-  height: 42px;
-}
-/* Beide Bilder liegen in derselben Rasterzelle übereinander. */
-.film-play img {
-  grid-area: 1 / 1;
-  width: 51px;
-  height: 21px;
-  image-rendering: pixelated;
-}
-.fp-a { animation: filmA 1.6s step-end infinite; }
-.fp-b { opacity: 0; animation: filmB 1.6s step-end infinite; }
-
 @keyframes filmCur {
   0%   { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   25%  { border-color: var(--line-strong); box-shadow: none; }
   100% { border-color: var(--line-strong); box-shadow: none; }
 }
-@keyframes filmA { 0% { opacity: 1; } 25% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } }
-@keyframes filmB { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75% { opacity: 1; } }
-
-
 
 /* ── 11 · Station 05 · Export ───────────────────────────────────── */
 .formats {
@@ -1235,16 +1060,6 @@ kbd {
 }
 
 /* ── 14 · Responsive ────────────────────────────────────────────── */
-.stage--wide { height: clamp(230px, 30vw, 330px); }
-
-/* Auf der breiten Buehne rueckt die Skyline eine Stufe zurueck (3x statt
-   4x) und hinter die Standlinie — sonst draengt sie sich vor die Baeume. */
-.stage--wide .layer--skyline {
-  bottom: 26px;
-  height: 153px;
-  background-size: 480px 153px;
-  opacity: 0.42;
-}
 
 /* Bild und Code nebeneinander, bis es zu eng wird — dann untereinander,
    das Bild mittig und nie breiter als 20rem. Der Code-Kasten darf dabei
@@ -1253,35 +1068,15 @@ kbd {
   .pixel-demo { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); }
 }
 
-/* Szene auf schmalen Bildschirmen: Die Tiere sind in Pixeln gross, die
-   Buehne aber nicht — sonst laeuft der Hund durch die Katze. Kleiner,
-   weiter auseinander, und der Laufweg waechst mit der Breite. Die
-   Positionen stehen inline im HTML, darum !important. */
-@media (max-width: 900px) {
-  .stage--wide { --actor-scale: 0.85; }
-  .stage--wide .actor--dog1 { --x: 14% !important; --range: min(140px, 14vw) !important; }
-  .stage--wide .actor--cat  { --x: 52% !important; }
-  .stage--wide .actor--dog2 { --x: 82% !important; }
-}
-@media (max-width: 720px) {
-  .stage--wide { --actor-scale: 0.75; }
-}
-@media (max-width: 460px) {
-  .stage--wide { --actor-scale: 0.62; }
-}
-
 @media (max-width: 760px) {
   .pixel-demo { grid-template-columns: minmax(0, 1fr); }
   .pixel-demo .demo-cell { width: min(100%, 20rem); justify-self: center; }
 }
 
 @media (max-width: 940px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .raster-card { margin-inline: 0; }
   .swap { grid-template-columns: minmax(0, 1fr); }
   .swap-demo { width: min(100%, 20rem); justify-self: center; }
-  .layer--deco-near { background-size: 510px 114px; height: 114px; }
-  .layer--deco-far  { bottom: 30px; }
 }
 
 @media (max-width: 720px) {
@@ -1291,9 +1086,7 @@ kbd {
     background: linear-gradient(to bottom,
       rgba(10, 16, 32, 0.72) 0%, rgba(10, 16, 32, 0.5) 50%, rgba(10, 16, 32, 0.9) 100%);
   }
-  .stage--closer .actor { display: none; }
-  .layer--clouds { height: 84px; background-size: 630px 84px; }
-  .layer--skyline { height: 143px; background-size: 448px 143px; }
+  .stage { --px: 4px; }
 }
 
 @media (max-width: 560px) {
@@ -1302,14 +1095,13 @@ kbd {
      über den Rand zu ragen — das Versions-Schild bleibt ganz. */
   .cta-row .btn { white-space: normal; text-align: center; line-height: 1.25; }
   .cta-row .btn .ver { white-space: nowrap; }
-  .hero-cta .cta-row { display: grid; }
 }
 
 /* ── 15 · Keyframes ─────────────────────────────────────────────── */
 
 /* Endlose Baender. Die Weite entspricht genau einer Kachel, darum
    springt der Ruecksprung nicht sichtbar. */
-@keyframes driftClouds   { from { background-position-x: 0; } to { background-position-x: -900px; } }
+@keyframes driftClouds   { from { background-position-x: 0; } to { background-position-x: calc(var(--px) * -150); } }
 /* Fluegelschlag: zwei Frames, harter Wechsel ueber opacity. */
 /* Harter Schnitt in der Mitte. Ein Verlauf von 1 nach 0 liesse beide Frames
    kurz gleichzeitig durchscheinen — der Vogel wirkte dann beim Fluegelschlag
@@ -1327,21 +1119,6 @@ kbd {
   18%  { transform: translate(-96vw, -14px); }
   24%  { transform: translate(-128vw, 4px); }
   100% { transform: translate(-128vw, 4px); }
-}
-
-/* Figuren: wandern, wenden, wippen — je auf eigener Ebene. */
-@keyframes actorWander {
-  0%   { transform: translateX(0); }
-  50%  { transform: translateX(var(--range, 90px)); }
-  100% { transform: translateX(0); }
-}
-@keyframes actorTurn {
-  0%, 49.99% { transform: translateX(-50%) scaleX(var(--face, 1)); }
-  50%, 100%  { transform: translateX(-50%) scaleX(calc(var(--face, 1) * -1)); }
-}
-@keyframes actorBob {
-  from { transform: translateY(0); }
-  to   { transform: translateY(calc(-1 * var(--bob, 5px))); }
 }
 
 @keyframes caretBlink {
@@ -1656,7 +1433,6 @@ a.brand { text-decoration: none; }
   color: var(--text-dim);
 }
 
-
 /* ══ 17 · Neue Seiten (2026-10) ════════════════════════════════════
    Mehrere Seiten statt einer langen: Startseite, Funktionen, Export,
    Desktop-App. Jede hat oben eine Kulisse, deren Unterkante sich Pixel
@@ -1699,17 +1475,6 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* Link unter den Knöpfen im Kopf */
-.hero-link {
-  display: inline-block;
-  margin: calc(-1 * var(--sp-2)) 0 var(--sp-5);
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-.hero-link:hover { color: var(--text); }
-
 /* ── Kopf der Unterseiten: kleinere Kulisse ── */
 .stage--page { border-bottom: 0; }
 .stage--page .stage-inner { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(4rem, 9vw, 6.5rem); }
@@ -1720,7 +1485,7 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
 .stage--page .stage-inner.page-head { max-width: var(--page); }
 .stage--page .page-head > * { max-width: 46rem; }
 
-/* ── 01 · Raster zum Ausprobieren ── */
+/* ── Raster zum Ausprobieren ── */
 .try {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1803,7 +1568,7 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
 }
 .bitty-name { color: var(--text); font-weight: 700; }
 
-/* ── 02 · Skizze → Pixel-Art ── */
+/* ── Skizze → Pixel-Art (Funktionen-Seite) ── */
 .sketch {
   display: grid;
   grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
@@ -1848,57 +1613,18 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
   cursor: pointer;
 }
 .pal-btn[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+@media (max-width: 720px) {
+  .sketch-sizes { margin-left: 0; }
+  /* Vier Paletten als 2 × 2 statt 3 + 1 */
+  .pal-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .pal-chips { display: inline-flex; border-radius: 4px; overflow: hidden; }
 .pal-chips i { width: 10px; height: 18px; display: block; }
 
-/* ── 03 · Kacheln-Karte: ein kleines Muster aus einer Kachel ── */
-.tilestrip {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  overflow: hidden;
-  margin-bottom: var(--sp-3);
-}
-.tilestrip span {
-  aspect-ratio: 1;
-  background:
-    linear-gradient(var(--leaf) 0 0) 0 0 / 50% 50% no-repeat,
-    linear-gradient(var(--sky-low) 0 0) 100% 100% / 50% 50% no-repeat,
-    linear-gradient(var(--leaf-deep) 0 0) 100% 0 / 50% 50% no-repeat,
-    var(--surface-3);
-  image-rendering: pixelated;
-  animation: tileGlow 6s steps(1) infinite;
-}
-.tilestrip span:nth-child(2n) { animation-delay: -3s; }
-@keyframes tileGlow { 50% { filter: brightness(1.35); } }
-
-/* ── Mehr entdecken ── */
-.teasers {
-  list-style: none; margin: var(--sp-6) 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4);
-}
-.teaser {
-  display: grid; gap: var(--sp-2);
-  height: 100%;
-  padding: var(--sp-5);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  color: var(--text);
-  text-decoration: none;
-  transition: border-color 0.15s, transform 0.15s;
-}
-.teaser:hover { border-color: var(--primary-line); transform: translateY(-2px); }
-.teaser:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.teaser-ico { color: var(--primary); }
-.teaser-h { font-family: var(--pixel); font-size: 1.15rem; }
-.teaser-h::after { content: ' →'; color: var(--text-dim); }
-.teaser-p { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.55; }
-
 /* ── Unterseiten-Bausteine ── */
 .steps { margin: var(--sp-5) 0 0; padding-left: 1.3rem; display: grid; gap: var(--sp-3); max-width: 60ch; color: var(--text-muted); line-height: 1.6; }
+/* .band--warm zentriert seine Kinder — .steps setzt margin selbst und rutschte sonst an den Rand. */
+.band--warm > .steps { width: 100%; max-width: calc(var(--page) - var(--gutter) * 2); margin-inline: auto; }
 .steps b { color: var(--text); }
 .steps code { color: var(--text); }
 .steps--big { font-size: var(--fs-md); }
@@ -1923,16 +1649,11 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
   .try { row-gap: var(--sp-5); }
   .try > .try-text { display: contents; }
   .try > .try-text > .bitty-hi { order: -1; }
-  .teasers { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .cmp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cmp-row > :first-child { grid-column: 1 / -1; font-weight: 600; }
   .cmp-head > :first-child { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tilestrip span { animation: none; }
-  .teaser { transition: none; }
 }
 
 /* Mit mehreren Seiten muss die Navigation auch am Handy da sein: unter
@@ -1959,14 +1680,11 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
    Bild da). Nur die Startseite (body.home); Listen mit Strich links
    (.facts) und die Karten-Texte bleiben linksbündig, die liest man. */
 @media (max-width: 720px) {
-  .home .hero-text,
-  .home .hero-cta,
   .home .band > .eyebrow,
-  .home .band > h2,
-  .home .band > .section-lead,
-  .home .try-text,
-  .home .swap-text,
-  .home .closer-inner { text-align: center; }
+.home .band > h2,
+.home .band > .section-lead,
+.home .try-text,
+.home .closer-inner { text-align: center; }
 
   .home .eyebrow { justify-content: center; }
   .home .lead,
@@ -1976,32 +1694,19 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
   .home .closer-inner .note { margin-inline: auto; }
 
   /* Kopf: Chips, Knöpfe, kleine Links */
-  .home .hero-chips,
-  .home .cta-sub,
-  .home .cta-gh { justify-content: center; }
-  .home .hero-cta { justify-self: center; width: 100%; }
+  .home .cta-sub { justify-content: center; }
 
-  /* 01 · Raster und 02 · Skizze: Bedienleisten mittig */
+  /* Raster: Bedienleiste mittig */
   .home .try-board { justify-items: center; }
-  .home .try-tools,
-  .home .sketch-tools,
-  .home .pal-row { justify-content: center; }
-  .home .sketch-sizes { margin-left: 0; }
+  .home .try-tools { justify-content: center; }
   /* Farben eine Zeile, Radierer/Leeren/Beispiel darunter — sonst steht
      „Beispiel“ allein in der zweiten Zeile. */
   .home .try-swatches { flex-basis: 100%; justify-content: center; }
-  /* Vier Paletten als 2 × 2 statt 3 + 1 */
-  .home .pal-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 22rem); margin-inline: auto; }
-  .home .pal-btn { justify-content: center; }
   .home .try-text { justify-items: center; }
   .home .bitty-hi { justify-content: center; text-align: left; }
   .home .facts { text-align: left; }
-  /* „Im Editor weitermalen“ in 01 und 02 gleich: volle Breite */
-  .home .try-text > .btn,
-  .home .swap-text > .btn { align-self: stretch; justify-self: stretch; justify-content: center; }
-
-  /* Mehr entdecken: Symbol, Titel und Satz mittig */
-  .home .teaser { justify-items: center; text-align: center; }
+  /* „Im Editor weitermalen“: volle Breite */
+  .home .try-text > .btn { align-self: stretch; justify-self: stretch; justify-content: center; }
 
   /* Abschluss */
   .home .closer-inner { align-items: center; }
@@ -2017,4 +1722,167 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
   .home .foot-col a,
   .home .foot-linkbtn { text-align: center; }
   .home .foot-meta { justify-content: center; text-align: center; }
+}
+
+/* ══ 19 · Startseite (2026-12) ══════════════════════════════════════
+   Oben läuft eine Figur, danach: Editor, Bewegung, Beschreiben,
+   Ausprobieren, Export, Browser oder Windows. */
+
+/* ── Figur aus einem Streifen ──
+   --fig ist die Kantenlänge auf dem Schirm, immer ein Vielfaches der 40 px
+   der Vorlage — sonst werden die Pixel ungleich groß. */
+.fig {
+  --fig: 240px;
+  width: var(--fig);
+  height: var(--fig);
+  background: url("assets/landing/fig-walk.png") 0 0 / auto var(--fig) no-repeat;
+  image-rendering: pixelated;
+  animation: figEight 900ms steps(8) infinite;
+}
+@keyframes figEight { to { background-position-x: calc(var(--fig) * -8); } }
+@keyframes figFour  { to { background-position-x: calc(var(--fig) * -4); } }
+.fig--run,
+[data-motion="run"] .fig { background-image: url("assets/landing/fig-run.png"); animation-duration: 550ms; }
+[data-motion="jump"] .fig { background-image: url("assets/landing/fig-jump.png"); animation-duration: 950ms; }
+[data-motion="idle"] .fig { background-image: url("assets/landing/fig-idle.png"); animation: figFour 900ms steps(4) infinite; }
+
+/* ── Kopf ──
+   Der Text endet, wo die Baumkronen anfangen: --land ist der Platz darunter. */
+.stage--run {
+  --meadow: calc(var(--px) * 14);
+  --land: calc(var(--px) * 45);   /* Wiese und Bäume */
+}
+.stage--run .scene-sky { background: linear-gradient(to bottom, #132344 0%, #24487c 58%, #6fa9d8 100%); }
+.stage--run .layer--clouds { opacity: 0.35; }
+.stage--run .layer--skyline { bottom: calc(var(--meadow) - var(--px)); }
+.stage--run .layer--trees,
+.stage--run .scene-ground { animation: sceneryPass 11s linear infinite; }
+/* Genau eine Kachel, damit der Übergang nicht springt. */
+@keyframes sceneryPass { to { background-position-x: calc(var(--px) * -200); } }
+
+.run-text { padding-block: clamp(2rem, 4vw, 3rem) calc(var(--land) + 0.75rem); }
+.run-text h1 span { display: block; }
+.run-text .lead { max-width: 38rem; margin-top: var(--sp-4); }
+.run-text .cta-row { margin-block: var(--sp-5) var(--sp-4); }
+.run-text .btn--ghost { background: var(--bg); border-color: var(--bg); }
+.run-text .btn--ghost:hover { background: var(--surface-3); }
+.run-free { color: var(--text); text-shadow: 0 1px 10px rgba(12, 8, 22, 0.85); }
+
+.run-stage { position: absolute; inset: auto 0 0; padding-block: 0; pointer-events: none; }
+.run-actor { position: relative; width: 24rem; max-width: 100%; height: var(--land); margin-inline-start: auto; }
+/* Unter den Füßen sind im Bild noch acht leere Zeilen. */
+.run-actor .fig { --fig: calc(var(--px) * 40); position: absolute; left: 50%; bottom: calc(var(--meadow) - var(--px) * 9); margin-left: calc(var(--fig) / -2); }
+.run-motions {
+  position: absolute;
+  inset: auto 0 14px;
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-2);
+  pointer-events: auto;
+}
+.run-motions button {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 var(--fs-md)/1 var(--font);
+  cursor: pointer;
+}
+.run-motions button:hover { background: var(--surface-3); }
+.run-motions button[aria-pressed="true"] { background: #ffcf5c; color: #1b1a2e; }
+
+@media (min-width: 1200px) and (min-height: 860px) {
+  .stage--run { --px: 7px; }
+}
+
+/* ── Bausteine der Abschnitte ── */
+.shot { display: block; height: auto; border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line-strong), 0 24px 50px rgba(4, 7, 15, 0.7); }
+.shot--editor { width: 100%; margin-top: var(--sp-6); }
+.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-7); margin-top: var(--sp-6); }
+.points h3 { margin-bottom: var(--sp-1); font-size: var(--fs-lg); }
+.more { margin-top: var(--sp-5); }
+.more a, .way > a:not(.btn) { display: inline-block; padding-block: 0.6rem; }
+
+/* Farbige Flächen: volle Breite, dunkle Schrift */
+.band--color { max-width: none; color: var(--on-band); }
+.band--color > * { max-width: calc(var(--page) - var(--gutter) * 2); margin-inline: auto; }
+.band--color h2, .band--color h3, .band--color a { color: inherit; }
+.band--color :focus-visible { outline-color: currentColor; }
+.band--mint { --on-band: #07231a; background: var(--primary); }
+.band--blue { --on-band: #0a1428; background: var(--accent); }
+
+.rig-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-7) var(--sp-6); margin-top: var(--sp-5); }
+.rig-pic { display: flex; align-items: flex-end; justify-content: center; height: 288px; margin-bottom: var(--sp-3); }
+.rig-pic img { flex: none; max-width: none; image-rendering: pixelated; }
+.rig-pic .fig { flex: none; }
+.rig-steps h3 { margin-bottom: var(--sp-1); font-size: 1.25rem; }
+.band-foot { margin-top: var(--sp-6); }
+
+/* Ausprobieren: Raster rechts, weil im Abschnitt darüber das Bild links steht */
+@media (min-width: 941px) {
+  .home .try { grid-template-columns: minmax(0, 1fr) auto; }
+  .home .try-board { order: 2; }
+}
+.home .try-sw { width: 44px; height: 44px; }
+.home .try-btn { min-height: 44px; padding-inline: 14px; }
+
+/* Der Laufstreifen als Spritesheet, vierfach und über die ganze Breite */
+.band--blue > .sheet {
+  max-width: none;
+  height: 160px;
+  margin: var(--sp-5) calc(var(--gutter) * -1) 0;
+  background: var(--bg) url("assets/landing/fig-walk.png") 50% 0 / 1280px 160px repeat-x;
+  image-rendering: pixelated;
+}
+
+.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-7); margin-top: var(--sp-6); }
+.way { display: grid; gap: var(--sp-3); align-content: start; justify-items: start; }
+.way h3 { font-size: 1.25rem; }
+.way-size { color: var(--primary); font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+.way--desk .way-size { color: var(--accent); }
+
+/* Abschluss: die Figur mit Hund, Katze, Hund auf der Wiese */
+.stage--pets .scene-sky { background: linear-gradient(to bottom, #132344 0%, #24487c 64%, #6fa9d8 100%); }
+.stage--pets .closer-inner { align-items: center; padding-bottom: calc(var(--px) * 40 + 1rem); text-align: center; }
+.stage--pets .layer--skyline { bottom: calc(var(--meadow) - var(--px)); }
+.pets {
+  position: absolute;
+  inset: auto 0 calc(var(--meadow) - var(--px) * 2);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(4px, 4vw, 60px);
+}
+.pets img { width: calc(var(--px) * var(--w)); height: auto; image-rendering: pixelated; }
+/* Rund um die Figur ist im Bild viel Luft — die zählt hier nicht mit. */
+.pets-fig { height: calc(var(--px) * 32); margin-inline: calc(var(--px) * -8); }
+.pets-fig .fig { --fig: calc(var(--px) * 40); }
+
+@media (max-width: 940px) {
+  .points, .rig-steps { grid-template-columns: minmax(0, 1fr); }
+  /* Einspaltig stehen die Bilder mittig — dann auch der Text dazu. */
+  .rig-steps, .band-foot { text-align: center; }
+}
+@media (max-width: 720px) {
+  /* Im Kopf bleibt die Figur groß, auch am Handy. */
+  .stage--run { --px: 6px; }
+  .run-actor { width: auto; }
+  .home .run-text { text-align: center; }
+  .home .run-text .cta-row { justify-content: center; }
+  .home .points, .home .rig-steps, .home .more, .home .band-foot { text-align: center; }
+  .ways { grid-template-columns: minmax(0, 1fr); }
+  .home .way { justify-items: center; text-align: center; }
+  /* Der ganze Editor wäre hier unlesbar klein — die Mitte zeigt das Wichtige. */
+  .shot--editor { aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; }
+}
+@media (max-width: 400px) {
+  .pets img:last-child { display: none; }   /* sonst wird es eng */
+  .run-motions { gap: 6px; }
+  .run-motions button { padding-inline: 0.65rem; font-size: 0.875rem; }
+}
+/* Ohne Bewegung ein Bild aus der Mitte des Streifens statt der Ausgangspose. */
+@media (prefers-reduced-motion: reduce) {
+  .fig { background-position-x: calc(var(--fig) * -3); }
 }

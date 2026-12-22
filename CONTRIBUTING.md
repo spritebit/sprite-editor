@@ -75,7 +75,6 @@ Texte gefunden, die auf Deutsch nur den Schlüsselnamen anzeigten.
 | `tests/sizedrag.test.js` | Werkzeuggröße per Alt + rechter Maustaste |
 | `tests/float.test.js` | Schwebender Auswahl-Inhalt: beim Speichern dabei, Maske bleibt Maske |
 | `tests/untrusted.test.js` | Namen und Farben aus fremden Dateien kommen nie als HTML an |
-| `tests/llm.test.js` | Lokales Sprachmodell: nur lokale Adressen, Vorschläge passen immer in die Regler |
 | `tests/pack.test.js` | Kompaktes Speicherformat (Bytes, Prüfsumme) |
 | `tests/migrate.test.js` | Alte Projektstände überleben die Migration |
 | `tests/gif.test.js` | Der GIF-Encoder erzeugt gültige Dateien |
@@ -124,7 +123,8 @@ sprite-editor/
 │   ├── make_sw.py      ← schreibt die Offline-Dateiliste in sw.js
 │   ├── make_icons.py   ← erzeugt alles in assets/ neu
 │   ├── make_itch.py    ← baut dist/spritebit-itch.zip für itch.io
-│   └── make_flags.py, make_font.py, make_seo.py
+│   ├── make_flags.py, make_font.py, make_seo.py
+│   └── make_scene.py    ← Kulisse der Startseite (Bäume, Stadt, Wiese, Tiere) im Stil der Figur
 ├── jsconfig.json       ← Typprüfung ohne Build (npm run check)
 ├── package.json        ← nur Skripte + TypeScript als Entwicklungs-Abhängigkeit
 └── js/
@@ -188,7 +188,9 @@ sprite-editor/
     ├── pwa.js           ← meldet den Service Worker an (Offline-Modus, siehe sw.js)
     │   ── Startseite und Rechtliches
     ├── landing-i18n.js  ← Deutsch/Englisch für die Startseite
-    ├── landing-fx.js    ← Abschnitte blenden beim Hineinscrollen sanft ein
+    ├── landing-fx.js    ← Abschnitte blenden sanft ein; Bewegungs-Knöpfe im Kopf der Startseite
+    ├── landing-paint.js ← Startseite: Raster zum Ausprobieren
+    ├── landing-sketch.js ← Funktionen-Seite: Skizze → Pixel-Art
     ├── site-links.js    ← alle Adressen nach draussen an einer Stelle
     ├── legal.js         ← Sprache auf Impressum und Datenschutz
     └── globals.d.ts     ← Typen für Browser-Felder außerhalb des Standards (nie ausgeliefert)

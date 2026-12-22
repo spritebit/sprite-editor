@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════
-// LANDING-PAINT — Abschnitt 01 der Startseite: das Raster zum Ausprobieren
+// LANDING-PAINT — Startseite: das Raster zum Ausprobieren
 // ════════════════════════════════════════════════════════════════════
 // Farbe wählen, klicken oder ziehen (Rechtsklick radiert). Zu Beginn steht
 // Bitty, das Maskottchen (js/bitty.js), als Beispiel darin. Immer in der
-// Palette „Eis“ — die Knöpfe in Abschnitt 02 färben nur die Skizze.
+// Palette „Eis“.
 // Speichert nichts; „Im Editor weitermalen“ trägt das Bild im Link mit.
 import { PALETTES, startLink } from './landing-shared.js';
 

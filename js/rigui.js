@@ -25,8 +25,6 @@ import { commitFloat } from './selection.js';
 import { stop as stopPlayback } from './frames.js';
 import { showInfoToast } from './toast.js';
 import { gridToCanvas } from './raster.js';
-import { llmPrefs, askMotion } from './llm.js';
-import { llmErrorText } from './llmui.js';
 import { t, onLangChange } from './i18n.js';
 
 /** @type {(id: string) => any} */
@@ -132,51 +130,6 @@ function fillOnly() {
 }
 
 // ────────────────────────────────────────────────────────────────────
-// Beschreiben statt einstellen (js/llm.js)
-// ────────────────────────────────────────────────────────────────────
-// Das Modell stellt nur die Regler. Man sieht das Ergebnis in der Vorschau,
-// kann nachstellen und erzeugt wie sonst auch selbst.
-let asking = null; // laufende Anfrage (AbortController)
-
-function aiStatus(text, kind = '') {
-  $('rig-ai-status').textContent = text;
-  $('rig-ai-status').dataset.kind = kind;
-}
-
-/** Anfrage fallen lassen — beim Schließen des Fensters. */
-function stopAsking() {
-  asking?.abort();
-  asking = null;
-  $('rig-ai-go').disabled = false;
-}
-
-async function suggest() {
-  if (asking) return;
-  const text = $('rig-ai-text').value.trim();
-  if (!text) { aiStatus(t('ai.empty')); $('rig-ai-text').focus(); return; }
-  const mine = asking = new AbortController();
-  $('rig-ai-go').disabled = true;
-  aiStatus(t('ai.thinking'));
-  try {
-    const now = { template: template(), frames: count(), strength: Number($('rig-strength').value) };
-    const m = await askMotion(text, now, getSprite()?.fps || 8, llmPrefs(), { signal: mine.signal });
-    if (mine !== asking) return; // Fenster inzwischen zu
-    // Direkt setzen, ohne „change“ auszulösen: das stellte die Bildzahl
-    // wieder auf den Vorschlag der Vorlage.
-    $('rig-tpl').value = m.template;
-    $('rig-count').value = String(m.frames);
-    $('rig-strength').value = String(m.strength);
-    at = 0;
-    rebuild();
-    aiStatus(t(m.fits ? 'ai.suggest' : 'ai.suggestNear', { name: tagName(m.template), n: m.frames, s: m.strength }), m.fits ? 'ok' : '');
-  } catch (e) {
-    if (mine === asking) aiStatus(llmErrorText(e), 'bad');
-  } finally {
-    if (mine === asking) stopAsking();
-  }
-}
-
-// ────────────────────────────────────────────────────────────────────
 // Fenster
 // ────────────────────────────────────────────────────────────────────
 function fillTemplates() {
@@ -203,8 +156,6 @@ export function openRigModal() {
     n: rigParts(sp).length,
     list: rigParts(sp).map(p => t('rig.role.' + p.role)).join(', '),
   });
-  $('rig-ai').hidden = !llmPrefs().on;
-  aiStatus('');
   $('rig-modal-overlay').classList.add('open');
   at = 0;
   rebuild();
@@ -220,13 +171,8 @@ export function initRigModal() {
   $('rig-modal-cancel').addEventListener('click', close);
   // Esc schließt über closeTopModal (app.js) — dann läuft die Vorschau noch.
   // Darum hier zusätzlich am Overlay horchen, statt sie weiterticken zu lassen.
-  new MutationObserver(() => { if (!overlay.classList.contains('open')) { stopPreview(); stopAsking(); } })
+  new MutationObserver(() => { if (!overlay.classList.contains('open')) stopPreview(); })
     .observe(overlay, { attributes: true, attributeFilter: ['class'] });
-
-  $('rig-ai-go').addEventListener('click', suggest);
-  $('rig-ai-text').addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); suggest(); }
-  });
 
   $('rig-tpl').addEventListener('change', () => {
     $('rig-count').value = String(TEMPLATES[template()].frames);
@@ -253,5 +199,5 @@ export function initRigModal() {
     showInfoToast(t('rig.genDone', { n: made, name: tagName(name) }));
   });
 
-  onLangChange(() => { fillTemplates(); aiStatus(''); });
+  onLangChange(fillTemplates);
 }

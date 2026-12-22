@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════
-// LANDING-SHARED — was die beiden Demos der Startseite gemeinsam haben
+// LANDING-SHARED — was die beiden Demos gemeinsam haben
 // ════════════════════════════════════════════════════════════════════
-// js/landing-paint.js (Abschnitt 01, Mal-Raster) und js/landing-sketch.js
-// (Abschnitt 02, Skizze → Pixel-Art).
+// js/landing-paint.js (Startseite, Mal-Raster) und js/landing-sketch.js
+// (Funktionen-Seite, Skizze → Pixel-Art).
 
 /** Nummer → Rolle: 1 Kontur · 2 Schatten · 3 Grund · 4 Licht · 5 Glanz */
 export const PALETTES = {

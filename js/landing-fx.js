@@ -89,3 +89,32 @@
   window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(all, 120); });
   all();
 })();
+
+// Kopf der Startseite: Stehen, Laufen, Rennen, Springen. Die Figur wechselt
+// per CSS ([data-motion]); hier stehen die Knöpfe und das Tempo von Bäumen und Wiese.
+// Tempo statt neuer Animation: so springt die Kulisse beim Umschalten nicht.
+(function () {
+  var stage = document.getElementById('run');
+  if (!stage) return;
+  var box = /** @type {HTMLElement|null} */ (stage.querySelector('.run-motions'));
+  var moving = stage.querySelectorAll('.layer--trees, .scene-ground');
+  if (!box) return;
+  var btns = box.querySelectorAll('[data-set-motion]');
+  var SPEED = { idle: 0, walk: 1, run: 2.6, jump: 0 };
+
+  function set(name) {
+    stage.setAttribute('data-motion', name);
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-set-motion') === name));
+    }
+    // Mit „Bewegung reduzieren“ gibt es hier keine Animation — dann bleibt alles stehen.
+    for (var m = 0; m < moving.length; m++) {
+      var runs = moving[m].getAnimations ? moving[m].getAnimations() : [];
+      for (var j = 0; j < runs.length; j++) runs[j].playbackRate = SPEED[name];
+    }
+  }
+  for (var k = 0; k < btns.length; k++) {
+    btns[k].addEventListener('click', function () { set(this.getAttribute('data-set-motion')); });
+  }
+  box.hidden = false;
+})();
