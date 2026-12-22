@@ -75,6 +75,7 @@ Texte gefunden, die auf Deutsch nur den Schlüsselnamen anzeigten.
 | `tests/sizedrag.test.js` | Werkzeuggröße per Alt + rechter Maustaste |
 | `tests/float.test.js` | Schwebender Auswahl-Inhalt: beim Speichern dabei, Maske bleibt Maske |
 | `tests/untrusted.test.js` | Namen und Farben aus fremden Dateien kommen nie als HTML an |
+| `tests/llm.test.js` | Lokales Sprachmodell: nur lokale Adressen, Vorschläge passen immer in die Regler |
 | `tests/pack.test.js` | Kompaktes Speicherformat (Bytes, Prüfsumme) |
 | `tests/migrate.test.js` | Alte Projektstände überleben die Migration |
 | `tests/gif.test.js` | Der GIF-Encoder erzeugt gültige Dateien |

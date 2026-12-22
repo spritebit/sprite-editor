@@ -74,6 +74,8 @@ export const SYNONYMS = {
   pivot: ['gelenk', 'korperteil'],
   drehpunkt: ['gelenk', 'korperteil'],
   skelett: ['gelenk', 'korperteil'],
+  llm: ['sprachmodell', 'ki'],
+  ai: ['sprachmodell', 'ki'],
   joint: ['gelenk', 'korperteil'],
 };
 
