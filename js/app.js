@@ -71,7 +71,6 @@ import { initLayers, toggleLocked, toggleVisible, toggleMaskEdit, toggleMaskOn, 
 import { celKeyDown } from './frames.js';
 import { initTlMenu } from './tlmenu.js';
 import { initRigModal } from './rigui.js';
-import { initLlmSettings } from './llmui.js';
 import { initQuickPaletteDrag } from './qpdrag.js';
 import { initMenubar } from './menubar.js';
 import { initFullscreen, enterFullscreen, exitFullscreen } from './fullscreen.js';
@@ -792,7 +791,6 @@ function showSettingsTab(tab) {
 }
 
 function initSettings() {
-  initLlmSettings();
   $('settings-btn').addEventListener('click', openSettings);
   $('settings-nav').addEventListener('click', e => {
     const b = /** @type {HTMLElement} */ (e.target).closest('[data-set-tab]');

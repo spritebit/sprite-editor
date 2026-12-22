@@ -55,7 +55,7 @@ test('die Tabellen wurden überhaupt gefunden', () => {
 test('jeder t()-Aufruf im Code hat einen deutschen Text', () => {
   const files = ['app', 'layout', 'frames', 'export', 'layers', 'palettes', 'sprites',
     'storage', 'render', 'toast', 'guides', 'template', 'transform', 'codegen',
-    'tsimport', 'selection', 'state', 'migrate', 'palpicker', 'dock', 'tabs', 'tilemap', 'helper', 'rigui', 'llmui'];
+    'tsimport', 'selection', 'state', 'migrate', 'palpicker', 'dock', 'tabs', 'tilemap', 'helper', 'rigui'];
   const fehlend = new Set();
   for (const f of files) {
     const src = read(`js/${f}.js`);
@@ -74,12 +74,6 @@ test('jeder t()-Aufruf im Code hat einen deutschen Text', () => {
     }
   }
   assert.deepEqual([...fehlend], [], 'Texte fehlen in MSG.de');
-});
-
-test('jeder Fehler aus js/llm.js hat einen Text', () => {
-  const codes = new Set([...read('js/llm.js').matchAll(/LlmError\((?:reachable \? )?'(\w+)'(?: : '(\w+)')?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean));
-  assert.ok(codes.size >= 8, `nur ${codes.size} Kennwörter gefunden — Muster veraltet?`);
-  assert.deepEqual([...codes].filter(c => !MSG_DE.has('ai.err.' + c)), []);
 });
 
 test('was es auf Deutsch gibt, gibt es auch auf Englisch', () => {

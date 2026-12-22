@@ -29,7 +29,6 @@ nicht sicher.*
 | Oberfläche | Panels lassen sich als **schwebendes Fenster** lösen, frei verschieben und in der Größe ziehen | aufgeklapptes Panel lässt sich verschieben (seit 1.2.0), aber nicht in der Größe ändern; kein eigener „Fenster“-Knopf | mittel |
 | Oberfläche | **Werkzeugleiste und Farbzeile** lassen sich anpinnen, lösen und oben/unten/links/rechts andocken | Werkzeugleiste fest oben; Farben sind ein Panel. Nur die Timeline hat eine Position (Timeline-Menü) | groß |
 | Farbzeile | eigene **Farbzeile** über der Fläche: 0–9 groß mit Tasten, dahinter bis 32 kleine Felder, „+N“ öffnet das ganze Raster | alle Farben als umbrechende Reihe im Panel „Farben“ | klein–mittel |
-| Animation | **Bewegung beschreiben** — ein lokales Sprachmodell (LM Studio) stellt im Fenster „Bewegung erzeugen“ Vorlage, Bilder und Stärke ein | nur von Hand einstellen | klein–mittel |
 
 ## 2. Verhält sich anders — Desktop an Web angleichen
 
