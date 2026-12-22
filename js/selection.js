@@ -23,7 +23,7 @@
 // `selection.owner` hält fest, aus welchem Sprite der Inhalt stammt. Ohne das
 // würde er in dem Sprite landen, der beim Absetzen gerade offen ist — beim
 // Arbeiten mit einer Ebene also im falschen.
-import { state, sprites, selection, getGrid, getSprite, getPal, clearSelection, isInSelection } from './state.js';
+import { state, sprites, selection, getGrid, getSprite, getPal, clearSelection, isInSelection, editingMask, floatRaster, stampCells } from './state.js';
 import { renderEditor, renderSpriteList, updateOutput, cellFromEventClamped } from './render.js';
 import { saveState } from './storage.js';
 import { beginStroke, commitStroke, recordOp } from './history.js';
@@ -34,6 +34,8 @@ import { showInfoToast } from './toast.js';
 import { MAX_SIDE } from './state.js';
 import { combineSel } from './selcombine.js';
 import { t } from './i18n.js';
+
+export { stampCells };
 
 // Zwischenablage — modul-lokal, überlebt Sprite-Wechsel, aber keinen Reload.
 let clipboard = null; // { cells, mask } | null
@@ -94,23 +96,6 @@ function clearSel(grid, r, mask) {
   return n;
 }
 
-// Zellen ins Grid stempeln — transparente Zellen lassen den Untergrund stehen.
-// Die Maske steckt hier schon drin: außerhalb von ihr sind die Zellen 0.
-// Die Maße kommen aus dem übergebenen Grid, nicht vom aktiven Sprite: beim
-// Absetzen kann das ein anderer sein, und der darf andere Maße haben.
-export function stampCells(grid, cells, ox, oy) {
-  const H = grid.length, W = grid[0].length;
-  let n = 0;
-  for (let y = 0; y < cells.length; y++) for (let x = 0; x < cells[y].length; x++) {
-    const v = cells[y][x];
-    if (v === 0) continue;
-    const gx = ox + x, gy = oy + y;
-    if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue; // über den Rand → verworfen
-    if (grid[gy][gx] !== v) { grid[gy][gx] = v; n++; }
-  }
-  return n;
-}
-
 function countCells(cells) {
   let n = 0;
   for (const row of cells) for (const v of row) if (v !== 0) n++;
@@ -147,23 +132,27 @@ export function ensureFloating(copy = false) {
   beginStroke(); // ein Undo-Schritt für die ganze Schwebe-Sitzung
   selection.float = readSel(getGrid(), r, selection.mask);
   selection.owner = state.curSprite;
+  selection.inMask = editingMask();
   if (!copy) clearSel(getGrid(), r, selection.mask);
   afterChange();
   return true;
 }
 
 // Schwebenden Inhalt absetzen — immer in den Sprite, aus dem er kam, auch
-// wenn inzwischen ein anderer offen ist.
+// wenn inzwischen ein anderer offen ist. Und in dasselbe Raster: was aus der
+// Maske gehoben wurde, gehört wieder in die Maske, nicht ins Bild.
 export function commitFloat() {
   if (!selection.float) return false;
   const target = sprites[selection.owner];
   const cells = selection.float;
   const { x, y } = selection.rect;
+  const raster = target ? floatRaster(target) : null;
   selection.float = null;
   selection.owner = null;
+  selection.inMask = false;
 
   // Ist der Quell-Sprite inzwischen gelöscht, gibt es nichts mehr zu füllen.
-  if (target) stampCells(target.grid, cells, x, y);
+  if (raster) stampCells(raster, cells, x, y);
   commitStroke();
   afterChange();
   return true;
@@ -353,6 +342,7 @@ export function endSelectionPointer() {
     selection.grab = null;
     selection.mode = null;
     renderEditor();
+    saveState(); // der neue Platz zählt beim Speichern mit (spriteForSave)
     return;
   }
 
@@ -360,6 +350,7 @@ export function endSelectionPointer() {
     selection.scale = null;
     selection.mode = null;
     renderEditor();
+    saveState();
     return;
   }
 
@@ -503,7 +494,10 @@ export function fillSelection() {
   let n = 0;
 
   // Schwebt der Inhalt, wird der Puffer eingefärbt — sonst das Grid.
+  // Als neues Raster: der gefüllte Stand ist ab jetzt das Original fürs
+  // Skalieren (startScale), sonst brächte das nächste Ziehen die alte Farbe.
   if (selection.float) {
+    selection.float = selection.float.map(row => [...row]);
     for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
       if (!inMask(selection.mask, x, y)) continue;
       if (selection.float[y][x] !== state.curColor) { selection.float[y][x] = state.curColor; n++; }
@@ -555,6 +549,7 @@ export function nudgeSelection(dx, dy) {
   ensureFloating();
   setRectPos(r, r.x + dx, r.y + dy);
   renderEditor();
+  saveState();
   return true;
 }
 
@@ -666,6 +661,7 @@ export function pasteClipboard(raw = false) {
   selection.mask = clipboard.mask ? clipboard.mask.map(row => [...row]) : null;
   selection.float = cells.map(row => [...row]);
   selection.owner = state.curSprite;
+  selection.inMask = editingMask();
   afterChange();
   return countCells(selection.float);
 }

@@ -148,6 +148,7 @@ export const selection = {
   mask:  null,   // null | boolean[h][w] relativ zu rect
   float: null,   // 2D-Array der schwebenden Zellen | null
   owner: null,   // aus WELCHEM Sprite `float` gehoben wurde
+  inMask: false, // … und ob aus der Maske der Ebene statt aus ihrem Bild
   mode:  null,   // null | 'marquee' | 'lasso' | 'move'
   anchor: null,  // {x,y} — Startecke beim Aufziehen
   grab:  null,   // {dx,dy} — Griffversatz innerhalb der Auswahl beim Ziehen
@@ -166,12 +167,58 @@ export function clearSelection() {
   selection.mask = null;
   selection.float = null;
   selection.owner = null;
+  selection.inMask = false;
   selection.mode = null;
   selection.anchor = null;
   selection.grab = null;
   selection.path = null;
   selection.scale = null;
   selection.base = null;
+}
+
+/**
+ * Das Raster, in das der schwebende Inhalt gehört: das Bild der aktiven
+ * Ebene — oder ihre Maske, wenn er von dort kam. null, wenn es die Maske
+ * nicht mehr gibt: Masken-Pixel haben im Bild nichts verloren.
+ */
+export function floatRaster(sp) {
+  return selection.inMask ? sp.layers[sp.layer]?.mask?.hide || null : sp.grid;
+}
+
+// Zellen ins Grid stempeln — transparente Zellen lassen den Untergrund stehen.
+// Die Maske steckt hier schon drin: außerhalb von ihr sind die Zellen 0.
+// Die Maße kommen aus dem übergebenen Grid, nicht vom aktiven Sprite: beim
+// Absetzen kann das ein anderer sein, und der darf andere Maße haben.
+export function stampCells(grid, cells, ox, oy) {
+  const H = grid.length, W = grid[0].length;
+  let n = 0;
+  for (let y = 0; y < cells.length; y++) for (let x = 0; x < cells[y].length; x++) {
+    const v = cells[y][x];
+    if (v === 0) continue;
+    const gx = ox + x, gy = oy + y;
+    if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue; // über den Rand → verworfen
+    if (grid[gy][gx] !== v) { grid[gy][gx] = v; n++; }
+  }
+  return n;
+}
+
+/**
+ * Sprite `id` so, wie er gespeichert gehört. Schwebt gerade Inhalt, steht an
+ * seiner Quelle ein Loch — gesichert wird darum eine Kopie, in der er schon
+ * abgesetzt ist. Der Sprite selbst und die Auswahl bleiben unberührt.
+ */
+export function spriteForSave(id) {
+  const sp = sprites[id];
+  if (!sp || !selection.float || !selection.rect || selection.owner !== id) return sp;
+  const raster = floatRaster(sp);
+  if (!raster) return sp;
+  const full = raster.map(row => [...row]);
+  stampCells(full, selection.float, selection.rect.x, selection.rect.y);
+  if (selection.inMask) {
+    return { ...sp, layers: sp.layers.map((l, i) => (i === sp.layer ? { ...l, mask: { ...l.mask, hide: full } } : l)) };
+  }
+  // Verknüpfte Zellen bleiben verknüpft: überall dasselbe neue Bild.
+  return { ...sp, frames: sp.frames.map(f => ({ ...f, cels: f.cels.map(g => (g === raster ? full : g)) })) };
 }
 
 export function isInSelection(x, y) {
@@ -301,7 +348,11 @@ export function allGrids(sp) {
 // Jedes Bild (jeder Frame, jede Ebene) durch fn(grid) ersetzen — Größe
 // ändern, drehen, spiegeln … Ein geteiltes Bild wird einmal umgerechnet und
 // bleibt geteilt.
-export function mapFrames(sp, fn) {
+//
+// `point` sagt, wohin ein Punkt { x, y } (in Gitterkanten) dabei wandert —
+// für die Gelenke (js/rig.js), die kein Raster sind. Ohne Angabe gilt
+// Skalieren: der Punkt wächst mit der Fläche.
+export function mapFrames(sp, fn, point = null) {
   const done = new Map();
   const oldW = sp.frames[0].cels[0][0].length, oldH = sp.frames[0].cels[0].length;
   sp.frames.forEach(f => {
@@ -312,22 +363,14 @@ export function mapFrames(sp, fn) {
   });
   // Masken wandern mit (Größe, Drehen, Spiegeln …) — sie sind Raster wie die Bilder.
   sp.layers?.forEach(l => { if (l.mask) l.mask.hide = fn(l.mask.hide); });
-  // Gelenke (js/rig.js) sind bloße Koordinaten, kein Raster — sie wachsen mit
-  // der Zeichenfläche. Beim Skalieren stimmt das genau; beim Spiegeln und
-  // Drehen bleibt das Verhältnis 1 und das Gelenk stehen, wo es war. Dafür
-  // gibt es den Gelenk-Knopf im Panel; wichtiger ist, dass nie ein Wert
-  // außerhalb des Bildes übrig bleibt.
+  // Gelenke wandern mit dem Bild, bleiben aber immer innerhalb der Fläche.
   const newW = sp.frames[0].cels[0][0].length, newH = sp.frames[0].cels[0].length;
-  if (newW !== oldW || newH !== oldH) {
-    const kx = newW / oldW, ky = newH / oldH;
-    sp.layers?.forEach(l => {
-      if (!l.part) return;
-      l.part.pivot = {
-        x: Math.max(0, Math.min(newW, l.part.pivot.x * kx)),
-        y: Math.max(0, Math.min(newH, l.part.pivot.y * ky)),
-      };
-    });
-  }
+  const move = point || (p => ({ x: p.x * newW / oldW, y: p.y * newH / oldH }));
+  sp.layers?.forEach(l => {
+    if (!l.part) return;
+    const p = move(l.part.pivot);
+    l.part.pivot = { x: Math.max(0, Math.min(newW, p.x)), y: Math.max(0, Math.min(newH, p.y)) };
+  });
 }
 
 // ── Verknüpfte Zellen ───────────────────────────────────────────────

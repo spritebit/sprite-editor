@@ -5,7 +5,8 @@
 // aber groß. In IndexedDB stehen die Bilder als Bytes:
 //
 //   images[k]   ein Bild, Zeile für Zeile: Uint8Array (nur Palette)
-//               oder Uint16Array (wenn freie Farben vorkommen)
+//               oder Uint16Array (wenn freie Farben vorkommen), bei sehr
+//               vielen freien Farben (Fotos, ab 65 280) Uint32Array
 //   free[j]     freie Farbe '#rrggbb' — im Bild als Wert 256 + j
 //   frames[f]   { dur, cels: [k je Ebene] }
 //
@@ -28,11 +29,11 @@ export function packSprite(sp) {
   const imageOf = new Map();   // Bild-Objekt → Nummer
   const images = [];
   const free = [], freeIdx = new Map();
-  // Direkt in ein 16-Bit-Feld schreiben; kommen keine freien Farben vor,
-  // reicht am Ende ein Byte je Pixel.
+  // Breit genug sammeln, am Ende auf das kleinste Feld bringen, in das der
+  // höchste Wert passt: ohne freie Farben ein Byte je Pixel.
   const pack = g => {
-    let wide = false;
-    const out = new Uint16Array(W * H);
+    let max = 0;
+    const out = new Uint32Array(W * H);
     for (let y = 0; y < H; y++) {
       const row = g[y] || [];
       const o = y * W;
@@ -41,12 +42,12 @@ export function packSprite(sp) {
         if (typeof v === 'string') {
           if (!freeIdx.has(v)) { freeIdx.set(v, free.length); free.push(v); }
           v = FREE_BASE + freeIdx.get(v);
-          wide = true;
         } else if (!(v >= 0 && v < FREE_BASE)) v = 0;
         out[o + x] = v;
+        if (v > max) max = v;
       }
     }
-    return wide ? out : Uint8Array.from(out);
+    return max < FREE_BASE ? Uint8Array.from(out) : max <= 0xffff ? Uint16Array.from(out) : out;
   };
   const frames = sp.frames.map(f => ({
     dur: f.dur || 0,

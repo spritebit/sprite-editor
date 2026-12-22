@@ -1161,6 +1161,7 @@
         <button type="button" class="settings-tab" role="tab" aria-selected="true" aria-controls="set-pane-lang" data-set-tab="lang" data-i18n="set.lang">Sprache</button>
         <button type="button" class="settings-tab" role="tab" aria-selected="false" aria-controls="set-pane-view" data-set-tab="view" data-i18n="set.view">Ansicht</button>
         <button type="button" class="settings-tab" role="tab" aria-selected="false" aria-controls="set-pane-brush" data-set-tab="brush" data-i18n="set.brush">Pinsel</button>
+        <button type="button" class="settings-tab" role="tab" aria-selected="false" aria-controls="set-pane-ai" data-set-tab="ai" data-i18n="ai.tab">KI (lokal)</button>
       </div>
 
       <div class="settings-panes">
@@ -1205,6 +1206,31 @@
               <div class="settings-brushes" id="set-brushes"></div>
               <p class="field-note" id="set-brushes-empty" data-i18n="set.brushesEmpty">Noch keine. Wähle etwas aus, drück Strg+B und dann „Speichern“ in der Pinsel-Zeile.</p>
             </div>
+          </div>
+        </section>
+
+        <!-- Lokales Sprachmodell (js/llmui.js) — ab Werk aus -->
+        <section class="settings-pane" role="tabpanel" id="set-pane-ai" data-set-pane="ai" hidden>
+          <h3 class="settings-h" data-i18n="ai.tab">KI (lokal)</h3>
+          <label class="settings-check">
+            <input type="checkbox" id="set-ai-on">
+            <span data-i18n="ai.on">Sprachmodell auf meinem Rechner verwenden</span>
+          </label>
+          <p class="field-note set-ai-note" data-i18n="ai.about">Du beschreibst eine Bewegung, das Modell stellt im Fenster „Bewegung erzeugen“ Vorlage, Bilder und Stärke ein. Es läuft auf deinem Rechner, zum Beispiel in LM Studio — nichts geht ins Internet.</p>
+          <div id="set-ai-more" hidden>
+            <div class="settings-row">
+              <label class="field-label" for="set-ai-url" data-i18n="ai.url">Adresse</label>
+              <input type="text" id="set-ai-url" class="input input--sm set-ai-wide" spellcheck="false" autocomplete="off" inputmode="url" maxlength="200">
+            </div>
+            <div class="settings-row">
+              <label class="field-label" for="set-ai-model" data-i18n="ai.model">Modell</label>
+              <select id="set-ai-model" class="input input--sm set-ai-wide"></select>
+            </div>
+            <div class="settings-row">
+              <button type="button" class="btn" id="set-ai-test" data-i18n="ai.test">Verbindung testen</button>
+            </div>
+            <p class="ai-status" id="set-ai-status" role="status"></p>
+            <p class="field-note set-ai-note" data-i18n-html="ai.how">In LM Studio ein Modell laden, dann im Terminal <code>lms server start --cors</code> eingeben. Mit <code>--cors</code> darf jede Webseite, die du offen hast, das Modell benutzen — schalte den Server danach mit <code>lms server stop</code> wieder aus. LM Studio merkt sich die Freigabe: Startest du den Server später in der App, schalte dort CORS ab, oder starte ihn einmal ohne <code>--cors</code>. Fragt der Browser, ob spritebit auf Geräte in deinem Netzwerk zugreifen darf, erlaube es.</p>
           </div>
         </section>
       </div>
@@ -1260,6 +1286,15 @@
   <div class="modal rig-modal" role="dialog" aria-modal="true" aria-labelledby="rig-modal-title">
     <h2 class="modal-title" id="rig-modal-title" data-i18n="rig.genTitle">Bewegung erzeugen</h2>
     <p class="field-note" id="rig-modal-parts"></p>
+    <!-- Nur sichtbar, wenn in den Einstellungen eingeschaltet (js/llm.js) -->
+    <div class="rig-ai" id="rig-ai" hidden>
+      <label class="form-label" for="rig-ai-text" data-i18n="ai.ask">Bewegung beschreiben</label>
+      <div class="rig-ai-row">
+        <input type="text" id="rig-ai-text" class="input" maxlength="200" autocomplete="off" data-i18n-attr="placeholder:ai.askPh" placeholder="z. B. müder, schwerer Gang">
+        <button type="button" class="btn" id="rig-ai-go" data-i18n="ai.go">Vorschlagen</button>
+      </div>
+      <p class="ai-status" id="rig-ai-status" role="status"></p>
+    </div>
     <div class="rig-gen">
       <div class="rig-gen-form">
         <label class="form-row">

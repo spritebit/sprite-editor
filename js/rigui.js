@@ -9,20 +9,24 @@
 // Hinten angehängt, mit einem Tag, der wie die Bewegung heißt. Gibt es den
 // Tag schon, werden SEINE Frames ersetzt — man kann also die Stärke
 // durchprobieren, ohne hinterher aufzuräumen. Der Grundframe selbst wird nie
-// angefasst: er ist die Vorlage, aus der alles gerechnet wird.
+// angefasst: er ist die Vorlage, aus der alles gerechnet wird. Man bleibt auch
+// auf ihm stehen — sonst rechnete der nächste Versuch aus dem Ergebnis des
+// letzten, und die Figur wanderte mit jedem Mal ein Stück weiter.
 //
 // Alles zusammen ist EIN Undo-Schritt.
 import { getSprite, getPaletteByName, flatCels, clearSelection } from './state.js';
-import { TEMPLATES, TEMPLATE_NAMES, buildFrames, hasRig, rigParts } from './rig.js';
+import { TEMPLATES, TEMPLATE_NAMES, buildFrames, appendMotion, hasRig, rigParts } from './rig.js';
 import { iconSvg } from './icons.js';
+import { esc } from './esc.js';
 import { renderAll } from './render.js';
 import { recordOp } from './history.js';
 import { saveState } from './storage.js';
 import { commitFloat } from './selection.js';
 import { stop as stopPlayback } from './frames.js';
 import { showInfoToast } from './toast.js';
-import { tagsDelete, TAG_COLORS } from './tags.js';
 import { gridToCanvas } from './raster.js';
+import { llmPrefs, askMotion } from './llm.js';
+import { llmErrorText } from './llmui.js';
 import { t, onLangChange } from './i18n.js';
 
 /** @type {(id: string) => any} */
@@ -56,39 +60,7 @@ export function generate(name, n, s) {
   if (!sp || !hasRig(sp)) return 0;
   const cels = buildFrames(sp.frames[sp.frame].cels, sp.layers, name, n, s);
   if (!cels.length) return 0;
-  const label = tagName(name);
-
-  recordOp(() => {
-    // Lief die Bewegung schon einmal durch, stehen ihre Frames noch da —
-    // weg damit, sonst wächst der Sprite bei jedem Versuch.
-    const old = sp.tags.find(g => g.name === label);
-    if (old) {
-      const ids = [];
-      for (let f = old.from; f <= old.to; f++) ids.push(f);
-      // Den Grundframe nie wegwerfen — aus ihm wird gerechnet.
-      const keep = ids.indexOf(sp.frame);
-      if (keep >= 0) ids.splice(keep, 1);
-      if (ids.length) {
-        for (const f of [...ids].sort((a, b) => b - a)) sp.frames.splice(f, 1);
-        tagsDelete(sp.tags, ids);
-      }
-    }
-
-    // Hinten anhängen verschiebt keine Frame-Nummer, also auch keinen Tag.
-    // (tagsInsert wäre hier sogar falsch: es ließe den LETZTEN vorhandenen
-    // Tag mitwachsen und die neue Bewegung verschlucken.)
-    const start = sp.frames.length;
-    for (const c of cels) sp.frames.push({ cels: c, dur: 0 });
-
-    // Den Tag auf die neuen Frames setzen — oder neu anlegen. Immer vorwärts:
-    // ein Laufzyklus im Hin und Her liefe die zweite Hälfte rückwärts.
-    const g = sp.tags.find(x => x.name === label);
-    const to = start + cels.length - 1;
-    if (g) { g.from = start; g.to = to; }
-    else sp.tags.push({ name: label, from: start, to, color: TAG_COLORS[sp.tags.length % TAG_COLORS.length], dir: 'forward' });
-
-    sp.frame = start;
-  });
+  recordOp(() => appendMotion(sp, cels, tagName(name)));
   return cels.length;
 }
 
@@ -155,8 +127,53 @@ function fillOnly() {
   const sp = getSprite();
   const keep = sel.value;
   sel.innerHTML = `<option value="-1">${t('rig.onlyAll')}</option>`
-    + (sp ? rigParts(sp).map(p => `<option value="${p.i}">${t('rig.role.' + p.role)} — ${p.name}</option>`).join('') : '');
+    + (sp ? rigParts(sp).map(p => `<option value="${p.i}">${t('rig.role.' + p.role)} — ${esc(p.name)}</option>`).join('') : '');
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : '-1';
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Beschreiben statt einstellen (js/llm.js)
+// ────────────────────────────────────────────────────────────────────
+// Das Modell stellt nur die Regler. Man sieht das Ergebnis in der Vorschau,
+// kann nachstellen und erzeugt wie sonst auch selbst.
+let asking = null; // laufende Anfrage (AbortController)
+
+function aiStatus(text, kind = '') {
+  $('rig-ai-status').textContent = text;
+  $('rig-ai-status').dataset.kind = kind;
+}
+
+/** Anfrage fallen lassen — beim Schließen des Fensters. */
+function stopAsking() {
+  asking?.abort();
+  asking = null;
+  $('rig-ai-go').disabled = false;
+}
+
+async function suggest() {
+  if (asking) return;
+  const text = $('rig-ai-text').value.trim();
+  if (!text) { aiStatus(t('ai.empty')); $('rig-ai-text').focus(); return; }
+  const mine = asking = new AbortController();
+  $('rig-ai-go').disabled = true;
+  aiStatus(t('ai.thinking'));
+  try {
+    const now = { template: template(), frames: count(), strength: Number($('rig-strength').value) };
+    const m = await askMotion(text, now, getSprite()?.fps || 8, llmPrefs(), { signal: mine.signal });
+    if (mine !== asking) return; // Fenster inzwischen zu
+    // Direkt setzen, ohne „change“ auszulösen: das stellte die Bildzahl
+    // wieder auf den Vorschlag der Vorlage.
+    $('rig-tpl').value = m.template;
+    $('rig-count').value = String(m.frames);
+    $('rig-strength').value = String(m.strength);
+    at = 0;
+    rebuild();
+    aiStatus(t(m.fits ? 'ai.suggest' : 'ai.suggestNear', { name: tagName(m.template), n: m.frames, s: m.strength }), m.fits ? 'ok' : '');
+  } catch (e) {
+    if (mine === asking) aiStatus(llmErrorText(e), 'bad');
+  } finally {
+    if (mine === asking) stopAsking();
+  }
 }
 
 // ────────────────────────────────────────────────────────────────────
@@ -186,6 +203,8 @@ export function openRigModal() {
     n: rigParts(sp).length,
     list: rigParts(sp).map(p => t('rig.role.' + p.role)).join(', '),
   });
+  $('rig-ai').hidden = !llmPrefs().on;
+  aiStatus('');
   $('rig-modal-overlay').classList.add('open');
   at = 0;
   rebuild();
@@ -201,8 +220,13 @@ export function initRigModal() {
   $('rig-modal-cancel').addEventListener('click', close);
   // Esc schließt über closeTopModal (app.js) — dann läuft die Vorschau noch.
   // Darum hier zusätzlich am Overlay horchen, statt sie weiterticken zu lassen.
-  new MutationObserver(() => { if (!overlay.classList.contains('open')) stopPreview(); })
+  new MutationObserver(() => { if (!overlay.classList.contains('open')) { stopPreview(); stopAsking(); } })
     .observe(overlay, { attributes: true, attributeFilter: ['class'] });
+
+  $('rig-ai-go').addEventListener('click', suggest);
+  $('rig-ai-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); suggest(); }
+  });
 
   $('rig-tpl').addEventListener('change', () => {
     $('rig-count').value = String(TEMPLATES[template()].frames);
@@ -229,5 +253,5 @@ export function initRigModal() {
     showInfoToast(t('rig.genDone', { n: made, name: tagName(name) }));
   });
 
-  onLangChange(fillTemplates);
+  onLangChange(() => { fillTemplates(); aiStatus(''); });
 }

@@ -13,6 +13,7 @@
 // eingeklappt sind, merkt sich der Browser für alle gemeinsam.
 import { getAllPaletteOptions, getPaletteByName } from './state.js';
 import { paletteSize } from './data.js';
+import { esc } from './esc.js';
 import { t, tn } from './i18n.js';
 
 const FOLD_KEY = 'spritebit_palette_groups';
@@ -31,7 +32,7 @@ function strip(pal) {
   let html = '';
   for (let k = 0; k < Math.min(n, STRIP_MAX); k++) {
     const c = pal[Math.floor(1 + k * step)] || 'transparent';
-    html += `<i style="background:${c}"></i>`;
+    html += `<i style="background:${esc(c)}"></i>`;
   }
   return html;
 }
@@ -106,8 +107,8 @@ export function createPalettePicker(host, { onSelect, activeName = () => null })
           const n = paletteSize(pal);
           const sel = o.name === selected;
           html += `<button type="button" role="option" class="pp-item${sel ? ' is-selected' : ''}"
-              data-name="${o.name}" aria-selected="${sel}" title="${tn('pp.colors', n)}">
-            <span class="pp-name">${o.name}</span>
+              data-name="${esc(o.name)}" aria-selected="${sel}" title="${tn('pp.colors', n)}">
+            <span class="pp-name">${esc(o.name)}</span>
             ${o.name === active ? `<span class="pp-active" title="${t('pp.activeTitle')}">${t('pp.active')}</span>` : ''}
             <span class="pp-strip" aria-hidden="true">${strip(pal)}</span>
             <span class="pp-size">${n}</span>

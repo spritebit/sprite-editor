@@ -190,9 +190,20 @@ function palApply(st) {
     for (const k of Object.keys(store)) delete store[k];
     Object.assign(store, JSON.parse(JSON.stringify(from)));
   };
-  put(customPalettes, st.pals);
-  put(paletteMaterials, st.mats);
-  put(paletteColorNames, st.names);
+  // Sprites, die erst nach diesem Schritt entstanden sind (anlegen ist kein
+  // Undo-Schritt), kennt der Stand nicht. Ihre Palette bleibt darum stehen,
+  // statt ihnen unter den Pixeln wegzufallen.
+  const pals = { ...st.pals }, mats = { ...st.mats }, names = { ...st.names };
+  for (const [id, sp] of Object.entries(sprites)) {
+    const n = sp.palette;
+    if (id in st.uses || pals[n] || !customPalettes[n]) continue;
+    pals[n] = customPalettes[n];
+    if (paletteMaterials[n]) mats[n] = paletteMaterials[n];
+    if (paletteColorNames[n]) names[n] = paletteColorNames[n];
+  }
+  put(customPalettes, pals);
+  put(paletteMaterials, mats);
+  put(paletteColorNames, names);
   for (const [id, name] of Object.entries(st.uses)) if (sprites[id]) sprites[id].palette = name;
   state.palPreview = st.preview;
 }

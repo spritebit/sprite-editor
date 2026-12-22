@@ -24,7 +24,7 @@ import { t } from './i18n.js';
 import { isMobileLayout } from './layout.js';
 import {
   rangeOf, rangeSize, inRange, clampRange, canShift, shiftCels, clearCels, copyCels, pasteCels,
-  linkCels, unlinkCels,
+  linkCels, unlinkCels, lockedLayerIn,
 } from './cels.js';
 import { frameLabel, THUMB_SIZE_MIN, THUMB_SIZE_MAX, TL_ROWS_MAX } from './onion.js';
 import { TAG_COLORS, TAG_DIRS, tagsInsert, tagsDelete, tagAt, tagLanes, nextPlayFrame } from './tags.js';
@@ -860,6 +860,7 @@ function goCel(fi, li) {
   if (fi === sp.frame && li === sp.layer) { renderTimeline(); return; }
   leaveFrame();
   sp.frame = fi;
+  if (li !== sp.layer) state.pivotPick = false;
   sp.layer = li;
   renderAll();
   saveState();
@@ -964,9 +965,18 @@ function celEdit(fn, after) {
   return res;
 }
 
+// Gesperrte Ebenen bleiben auch in der Timeline, wie sie sind — mit Hinweis.
+function celsLocked(l0, l1) {
+  const sp = getSprite();
+  const L = sp && lockedLayerIn(sp, l0, l1);
+  if (L) showInfoToast(t('ly.lockedInfo', { name: L.name }));
+  return !!L;
+}
+
 function moveRange(r, df, dl, copy) {
   const sp = getSprite();
   if (!sp || (!df && !dl) || !canShift(sp, r, df, dl)) { renderTimeline(); return; }
+  if (celsLocked(r.l0 + dl, r.l1 + dl) || (!copy && dl && celsLocked(r.l0, r.l1))) { renderTimeline(); return; }
   celEdit(s => shiftCels(s, r, df, dl, copy), s => {
     setRange(rangeSize(r) > 1 ? { f0: r.f0 + df, f1: r.f1 + df, l0: r.l0 + dl, l1: r.l1 + dl } : null);
     if (inRange(r, s.frame, s.layer)) { s.frame += df; s.layer += dl; }
@@ -986,21 +996,21 @@ export function copyCelRange() {
 
 export function cutCelRange() {
   const r = curRange();
-  if (!r) return;
+  if (!r || celsLocked(r.l0, r.l1)) return;
   copyCelRange();
   celEdit(s => clearCels(s, r));
 }
 
 export function clearCelRange() {
   const r = curRange();
-  if (r) celEdit(s => clearCels(s, r));
+  if (r && !celsLocked(r.l0, r.l1)) celEdit(s => clearCels(s, r));
 }
 
 // Einfügen an der aktiven Zelle: erster Frame und oberste Ebene der Kopie
 // landen dort.
 export function pasteCelRange() {
   const sp = getSprite();
-  if (!sp || !celClip) return;
+  if (!sp || !celClip || celsLocked(sp.layer - celClip.h + 1, sp.layer)) return;
   // Andere Palette im Ziel: nach der Farbe übertragen (wie beim Einfügen einer
   // Auswahl). Geteilte Bilder werden einmal umgerechnet und bleiben geteilt.
   let clip = celClip, free = 0;
@@ -1023,7 +1033,7 @@ export function pasteCelRange() {
 export function linkCelRange() {
   const r = curRange();
   if (!r || r.f1 === r.f0) { showInfoToast(t('tl.linkNeedsTwo')); return; }
-  celEdit(s => linkCels(s, r));
+  if (!celsLocked(r.l0, r.l1)) celEdit(s => linkCels(s, r));
 }
 
 export function unlinkCelRange() {

@@ -4,6 +4,7 @@
 // Liest aus state, schreibt ins DOM. Event-Bindings für statische Elemente
 // leben in app.js; nur Handler an dynamisch erzeugten Elementen (Sprite-Karten,
 // Farb-Swatches) werden hier gesetzt und rufen dann renderCallbacks auf.
+import { esc } from './esc.js';
 import { HANDLES, handlePos } from './scale.js';
 import { fillRegion, fillAll } from './fill.js';
 import { maskedCel } from './mask.js';
@@ -79,12 +80,6 @@ export const renderCallbacks = {
   // Licht-Vorschau, solange das Panel offen ist: { base, light, shadow } oder null.
   getLightPreview:   () => /** @type {{base: number, light: any[][]|null, shadow: any[][]|null} | null} */ (null),
 };
-
-// HTML-Escaping für Nutzer-Eingaben (Sprite-/Palettennamen landen im innerHTML).
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 
 // ────────────────────────────────────────────────────────────────────
 // SPRITE-LISTE (linke Spalte)
@@ -277,7 +272,7 @@ export function renderEditor() {
   // Maske bearbeiten: Ausgeblendetes rötlich über allem.
   const maskL = sp && state.maskEdit ? sp.layers[sp.layer]?.mask : null;
   document.getElementById('editor-canvas-wrap')?.classList.toggle('is-mask-edit', !!maskL);
-  document.getElementById('editor-canvas-wrap')?.classList.toggle('is-pivot-pick', !!state.pivotPick);
+  document.getElementById('editor-canvas-wrap')?.classList.toggle('is-pivot-pick', state.pivotPick && !!sp?.layers[sp.layer].part);
   if (maskL) paintMask(ctx, W, H, r, (x, y) => !!maskL.hide[y][x], [255, 70, 70, 120]);
 
   // Grid-Linien liegen als CSS-Ebene über dem Canvas (#editor-gridlines):

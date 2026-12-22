@@ -28,6 +28,13 @@ export const SB_VERSION = 1;
 const TILE = 64;
 const TILE_PX = TILE * TILE;
 const FREE_BASE = 256;
+/** So viele freie Farben je Sprite stehen unverändert in der Datei (siehe docToSbBody). */
+const FREE_EXACT = 0x10000 - FREE_BASE - 0x8000;
+/** Farbe auf 5 Bit je Kanal gerundet: '#rrggbb' → '#rrggbb'. */
+const coarseHex = hx => '#' + [1, 3, 5].map(i => {
+  const c = parseInt(hx.slice(i, i + 2), 16) >> 3;
+  return ((c << 3) | (c >> 2)).toString(16).padStart(2, '0');
+}).join('');
 
 /** Endung .sb (oder die alte .spritebit)? */
 export function isSbName(name) {
@@ -213,14 +220,19 @@ export function docToSbBody(doc) {
     const first = frames.flatMap(celsOf).find(c => Array.isArray(c));
     const h = first ? first.length : 1, w = first?.[0]?.length || 1;
     const nLayers = Math.max(1, ...frames.map(f => celsOf(f).length));
-    // Freie Farben: jede Hex-Farbe bekommt eine Nummer ab 256.
+    // Freie Farben: jede Hex-Farbe bekommt eine Nummer ab 256. Das Format hat
+    // 16 Bit je Pixel, also Platz für 65 280. Die ersten FREE_EXACT stehen
+    // genau so drin; kommen mehr (Fotos), werden die übrigen auf 5 Bit je
+    // Kanal gerundet — höchstens 32 768 weitere, das passt immer.
     const free = [], freeIdx = new Map();
     const val = v => {
       if (typeof v === 'number') return v > 0 && v < FREE_BASE ? v : 0;
       const hx = normHex(v);
       if (!hx) return 0;
-      if (!freeIdx.has(hx)) { freeIdx.set(hx, free.length); free.push(hx); }
-      return FREE_BASE + freeIdx.get(hx);
+      if (freeIdx.has(hx)) return FREE_BASE + freeIdx.get(hx);
+      const key = free.length < FREE_EXACT ? hx : coarseHex(hx);
+      if (!freeIdx.has(key)) { freeIdx.set(key, free.length); free.push(key); }
+      return FREE_BASE + freeIdx.get(key);
     };
     // Bilder: jedes Grid einmal; { link: k } zeigt auf das Bild von Frame k.
     const images = [];
