@@ -1073,11 +1073,8 @@ function initCanvasEvents() {
     // Gelenk setzen (js/rig.js): der Klick legt den Drehpunkt des Körperteils
     // fest und malt nicht. Ganz vorn, damit kein Werkzeug dazwischenkommt.
     if (state.pivotPick && e.button === 0) {
-      e.preventDefault();
-      e.stopPropagation();
       const p = edgeFromEvent(e);
-      setPivotAt(p.x, p.y);
-      return;
+      if (setPivotAt(p.x, p.y)) { e.preventDefault(); e.stopPropagation(); return; }
     }
     // Hand-Werkzeug auf einer Hilfslinie: die Linie ziehen statt die Ansicht
     // verschieben (stopPropagation hält das Verschieben in view.js ab).
@@ -1400,7 +1397,7 @@ const KEYMAP = [
   // Strg + A / D / C / X / V; andere Strg-Kombis gehören dem Browser.
   { when: withMod, run: clipboardKey },
   // ── Auswahl: verschieben / leeren ──
-  { when: e => !!selection.rect && !!NUDGE[e.key], prevent: true, run: e => { nudgeSelection(...NUDGE[e.key]); info(selectionInfo(t('info.moved'))); } },
+  { when: e => !!selection.rect && !!NUDGE[e.key], prevent: true, run: e => { if (layerBlocked()) return; nudgeSelection(...NUDGE[e.key]); info(selectionInfo(t('info.moved'))); } },
   { when: e => !!selection.rect && (e.key === 'Delete' || e.key === 'Backspace'), prevent: true,
     run: () => { if (!layerBlocked()) info(t('sel.erased', { n: deleteSelection() })); } },
   { when: isKey('g'), run: toggleGuides },
@@ -1463,6 +1460,7 @@ function handleKey(e) {
 function escapeKey() {
   if (closeTopModal()) return;
   if (isPlaying()) { stopPlayback(); return; }
+  if (state.pivotPick) { state.pivotPick = false; renderAll(); return; }
   if (isRotating()) { stopRotating(false); info(t('rot.discarded')); return; }
   if (shapeStart || state.shape.cells.length) {
     shapeStart = null;
@@ -1885,7 +1883,7 @@ function initRotateSlider() {
 
   const preview = deg => {
     if (!getSprite()) return;
-    if (!isRotating() && !beginFreeRotate()) return;
+    if (!isRotating() && ((selection.rect && layerBlocked(true)) || !beginFreeRotate())) return;
     const r = previewFreeRotate(deg);
     actions.hidden = false;
     if (r) {
@@ -1935,6 +1933,10 @@ function initImagePanel() {
   ['flip-h-btn', 'flip-v-btn', 'rotate-btn', 'trim-btn', 'center-btn',
    'resize-btn', 'scale-up-btn', 'scale-down-btn'].forEach(id =>
     $(id).addEventListener('click', () => stopRotating(true), true));
+  // Spiegeln und Drehen treffen eine Auswahl nur in der aktiven Ebene — ist
+  // die gesperrt, bleibt sie, wie sie ist.
+  ['flip-h-btn', 'flip-v-btn', 'rotate-btn'].forEach(id =>
+    $(id).addEventListener('click', e => { if (selection.rect && layerBlocked(true)) e.stopImmediatePropagation(); }, true));
 
   $('flip-h-btn').addEventListener('click', () => {
     const scope = flip('h');
@@ -2271,7 +2273,7 @@ function initTopbar() {
     });
   }
 
-  $('save-file-btn').addEventListener('click', saveToFile);
+  $('save-file-btn').addEventListener('click', () => { commitFloat(); saveToFile(); });
 
   // Hinzugefügte Sprites zeigen: den ersten wählen (öffnet seinen Reiter).
   const showAdded = ids => {
@@ -2334,6 +2336,7 @@ function initOutputPanel() {
   $('export-include-palette').addEventListener('change', () => { updateOutput(); saveState(); });
 
   $('copy-btn').addEventListener('click', async () => {
+    commitFloat();
     const btn = $('copy-btn');
     const ta = $('output-textarea');
     if (ta.dataset.error) { showInfoToast(ta.dataset.error); return; }
@@ -2356,6 +2359,7 @@ function initOutputPanel() {
 
   $('save-code-btn').addEventListener('click', async () => {
     if (!getSprite()) return;
+    commitFloat();
     if ($('output-textarea').dataset.error) { showInfoToast($('output-textarea').dataset.error); return; }
     const code = currentCode();
     if (code.error) { showInfoToast(code.error); return; }

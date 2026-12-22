@@ -73,6 +73,8 @@ Texte gefunden, die auf Deutsch nur den Schlüsselnamen anzeigten.
 | `tests/mask.test.js` | Ebenenmasken: ausblenden, Lauflängen, anwenden |
 | `tests/sitelinks.test.js` | Versionen auf der Startseite, Schilder an den Knöpfen |
 | `tests/sizedrag.test.js` | Werkzeuggröße per Alt + rechter Maustaste |
+| `tests/float.test.js` | Schwebender Auswahl-Inhalt: beim Speichern dabei, Maske bleibt Maske |
+| `tests/untrusted.test.js` | Namen und Farben aus fremden Dateien kommen nie als HTML an |
 | `tests/pack.test.js` | Kompaktes Speicherformat (Bytes, Prüfsumme) |
 | `tests/migrate.test.js` | Alte Projektstände überleben die Migration |
 | `tests/gif.test.js` | Der GIF-Encoder erzeugt gültige Dateien |

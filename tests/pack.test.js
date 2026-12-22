@@ -82,3 +82,17 @@ test('ein großer Sprite packt in Bytes viel kleiner als JSON', () => {
   assert.equal(bytes, 128 * 128);
   assert.ok(bytes < json / 2, `${bytes} Bytes gegen ${json} Zeichen`);
 });
+
+test('mehr als 65 280 freie Farben kommen unverändert zurück', () => {
+  let n = 0;
+  const g = Array.from({ length: 260 }, () => Array.from({ length: 260 }, () => '#' + (++n).toString(16).padStart(6, '0')));
+  const rec = packSprite(makeSprite({ name: 'Foto', palette: 'golden', frames: [{ cels: [g] }] }));
+  assert.ok(rec.images[0] instanceof Uint32Array);
+  assert.deepEqual(unpackSprite(rec).frames[0].cels[0], g);
+});
+
+test('das kleinste Feld, das reicht', () => {
+  const of = v => packSprite(makeSprite({ name: 'x', palette: 'golden', frames: [{ cels: [[[v]]] }] })).images[0];
+  assert.ok(of(255) instanceof Uint8Array);
+  assert.ok(of('#010203') instanceof Uint16Array);
+});

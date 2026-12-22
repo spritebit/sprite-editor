@@ -13,9 +13,9 @@
 // Payload (buildPayload). `version` darin erlaubt Migrationen, ohne alte
 // Saves zu zerschießen; geladen wird alles über applyPayload.
 import { layerForSave } from './mask.js';
-import { state, sprites, customPalettes, tilesetLib, paletteMaterials, paletteColorNames, selectFirstSprite, paletteExists, makeSprite, flatGrid, framesForSave, makeSpriteId, getPaletteByName } from './state.js';
+import { state, sprites, customPalettes, tilesetLib, paletteMaterials, paletteColorNames, selectFirstSprite, paletteExists, makeSprite, flatGrid, framesForSave, makeSpriteId, getPaletteByName, spriteForSave } from './state.js';
 import { normalizeTlOpts } from './onion.js';
-import { DEFAULT_PALETTE, completePalette } from './data.js';
+import { DEFAULT_PALETTE, completePalette, isHex } from './data.js';
 import { saveBlob } from './filesystem.js';
 import { showInfoToast } from './toast.js';
 import { migrateV1 } from './migrate.js';
@@ -124,7 +124,8 @@ function serializeSprite(sp) {
 
 function serializeSprites() {
   const out = {};
-  for (const [id, sp] of Object.entries(sprites)) out[id] = serializeSprite(sp);
+  // spriteForSave: schwebender Auswahl-Inhalt gehört mit in den Speicherstand.
+  for (const id of Object.keys(sprites)) out[id] = serializeSprite(spriteForSave(id));
   return out;
 }
 
@@ -136,6 +137,9 @@ const isGrid = g => Array.isArray(g) && g.length > 0 && Array.isArray(g[0]) && g
 // die Maße des ersten, fehlende Ebenen werden leer ergänzt (makeSprite).
 // Ein { link: k } (verknüpfte Zelle) bleibt stehen; makeSprite löst es auf.
 const isLink = c => !!c && typeof c === 'object' && !Array.isArray(c) && Number.isInteger(c.link);
+// Eine Zelle ist eine Nummer oder eine freie Hex-Farbe. Anderer Text aus einer
+// Datei wird leer — er könnte sonst als „Farbe“ in eine Palette wandern.
+const cleanCell = v => (typeof v !== 'string' || isHex(v) ? v ?? 0 : 0);
 function readFrames(sp) {
   const celsOf = f => (Array.isArray(f?.cels) ? f.cels.filter(c => isGrid(c) || isLink(c)) : isGrid(f?.grid) ? [f.grid] : []);
   const raw = Array.isArray(sp.frames) && sp.frames.some(f => celsOf(f).length)
@@ -145,7 +149,7 @@ function readFrames(sp) {
   const first = raw.flatMap(f => f.cels).find(isGrid);
   if (!first) return null;
   const H = first.length, W = first[0].length;
-  const fit = g => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => g[y]?.[x] ?? 0));
+  const fit = g => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => cleanCell(g[y]?.[x])));
   return raw.map(f => ({ cels: f.cels.map(c => (isLink(c) ? c : fit(c))), dur: Number(f.dur) || 0 }));
 }
 
@@ -228,8 +232,8 @@ async function writeIdb() {
   if (writing) { writeAgain = true; return; }
   const seq = changeSeq;
   const put = {}, sums = new Map();
-  for (const [id, sp] of Object.entries(sprites)) {
-    const rec = packSprite(sp);
+  for (const id of Object.keys(sprites)) {
+    const rec = packSprite(spriteForSave(id));
     const sum = packSum(rec);
     sums.set(id, sum);
     if (savedSums.get(id) !== sum) put[id] = rec;
@@ -766,7 +770,7 @@ export async function saveToFile() {
  * schreibt dasselbe (tests/interop/).
  */
 export function spritePayload(id) {
-  const sp = sprites[id];
+  const sp = spriteForSave(id);
   if (!sp) return null;
   const only = store => (store[sp.palette] ? { [sp.palette]: store[sp.palette] } : {});
   return {

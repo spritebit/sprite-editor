@@ -66,6 +66,7 @@ export function setActiveLayer(i) {
   if (!sp || i === sp.layer || i < 0 || i >= sp.layers.length) return;
   leave();
   sp.layer = i;
+  state.pivotPick = false; // galt dem Gelenk der Ebene, die man verlässt
   if (!sp.layers[i].mask) state.maskEdit = false;
   renderAll();
   saveState();
@@ -273,11 +274,15 @@ export function togglePivotPick() {
   renderEditor();
 }
 
-/** Aus app.js, wenn im Gelenk-Modus auf die Fläche geklickt wird. */
+/**
+ * Aus app.js, wenn im Gelenk-Modus auf die Fläche geklickt wird. Gibt false
+ * zurück, wenn die aktive Ebene gar kein Körperteil ist (die Ebene wurde
+ * inzwischen gewechselt) — dann endet der Modus, und der Klick malt normal.
+ */
 export function setPivotAt(x, y) {
   const sp = getSprite();
   const L = sp?.layers[sp.layer];
-  if (!L?.part) return;
+  if (!L?.part) { state.pivotPick = false; renderLayers(); return false; }
   const W = sp.grid[0].length, H = sp.grid.length;
   meta(s => {
     s.layers[s.layer].part.pivot = {
@@ -288,6 +293,7 @@ export function setPivotAt(x, y) {
   state.pivotPick = false;
   renderLayers();
   renderEditor();
+  return true;
 }
 
 // Die Gelenke aller Körperteile über das Bild zeichnen — der aktive Ring

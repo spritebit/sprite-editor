@@ -27,6 +27,9 @@ export function cellToColor(c, palette) {
 // Pixel-Art (GIF, PNG-8) und genau ein Byte im C-Export.
 export const MAX_COLORS = 255;
 
+/** Ist das eine Hex-Farbe (#rgb oder #rrggbb)? Dateien können alles enthalten. */
+export const isHex = c => typeof c === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
+
 // Größe der klassischen Palette: die eingebauten haben genau so viele Farben,
 // und nur 1–9 tragen Namen (Tonleiter, Kontur, Akzente) und eine Taste.
 export const BASE_SIZE = 9;
@@ -93,11 +96,12 @@ export const NEW_PALETTE_DEFAULTS = BUILTIN_PALETTES.graustufen;
 // Lücken einer Palette füllen (1..n, mindestens `minSize`).
 // Lückenhafte Paletten kommen aus Migration und Import; ohne Auffüllen würden
 // Pixel mit einem fehlenden Index unsichtbar gerendert statt in einer Farbe.
+// Was keine Hex-Farbe ist, zählt als Lücke: die Werte landen in style="…".
 export function completePalette(pal, minSize = 1) {
   const n = Math.min(MAX_COLORS, Math.max(minSize, paletteSize(pal || {})));
   const out = {};
   for (let i = 1; i <= n; i++) {
-    out[i] = pal?.[i] || NEW_PALETTE_DEFAULTS[i] || '#888888';
+    out[i] = (isHex(pal?.[i]) && pal[i]) || NEW_PALETTE_DEFAULTS[i] || '#888888';
   }
   return out;
 }

@@ -14,6 +14,7 @@
 // Linie, daneben die Ansicht. Eine Kopfhöhe der Figur zieht die ganze Figur,
 // Ober- und Unterkante ändern ihre Größe. Eine freie Linie, die man aus dem
 // Bild hinauszieht, ist gelöscht. state.lockGuides hält alle fest.
+import { esc } from './esc.js';
 import { state, getSprite, FIGURE_HEADS } from './state.js';
 import { renderEditor, renderCallbacks } from './render.js';
 import { saveState } from './storage.js';
@@ -329,7 +330,6 @@ function renderLayouts() {
   $('gd-layout-save').disabled = !getSprite();
 }
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function renderGuides() {
   const g = guides();

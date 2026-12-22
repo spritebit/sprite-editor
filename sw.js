@@ -57,6 +57,7 @@ const PRECACHE = [
   'js/codegen.js',
   'js/data.js',
   'js/dock.js',
+  'js/esc.js',
   'js/export.js',
   'js/filesystem.js',
   'js/fill.js',

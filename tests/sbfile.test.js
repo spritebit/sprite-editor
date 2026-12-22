@@ -75,3 +75,20 @@ test('fremde Dateien und Endungen', async () => {
   bad[10] = 9; // Fassung 9
   await assert.rejects(readSb(bad, 1024), e => e.code === 'version');
 });
+
+test('mehr freie Farben, als 16 Bit fassen: höchstens leicht gerundet, nie falsch', () => {
+  // Weit gestreute Farben (ungerader Faktor: alle verschieden).
+  let n = 0;
+  const g = Array.from({ length: 300 }, () => Array.from({ length: 300 }, () => '#' + ((++n * 7919) & 0xffffff).toString(16).padStart(6, '0')));
+  const doc = sbBodyToDoc(docToSbBody({ sprites: { f: { name: 'f', palette: 'golden', frames: [{ cels: [g] }] } } }), 1024).doc;
+  const back = doc.sprites.f.frames[0].cels[0];
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  let worst = 0, exact = 0;
+  g.forEach((row, y) => row.forEach((c, x) => {
+    if (back[y][x] === c) exact++;
+    const a = rgb(c), b = rgb(String(back[y][x]));
+    for (let i = 0; i < 3; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
+  }));
+  assert.ok(worst <= 7, `größte Abweichung ${worst}`);
+  assert.ok(exact >= 32512, 'die ersten Farben stehen genau drin');
+});

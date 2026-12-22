@@ -42,6 +42,7 @@ export function createDefaultSprite() {
 export function duplicateSprite(id) {
   const src = sprites[id];
   if (!src) return;
+  commitFloat(); // erst absetzen, sonst fehlt der schwebende Inhalt in der Kopie
   const newId = createSprite({
     name: src.name + t('list.copySuffix'),
     palette: src.palette,
@@ -52,7 +53,6 @@ export function duplicateSprite(id) {
     guides: JSON.parse(JSON.stringify(src.guides)),
     tags: src.tags,
   });
-  commitFloat();
   clearSelection();
   state.curSprite = newId;
   renderAll();
@@ -151,6 +151,7 @@ export function initNewSpriteModal() {
     // Vorlage wird zentriert eingesetzt (geclippt wenn größer, gepadded wenn kleiner).
     let grid = Array.from({ length: h }, () => Array(w).fill(0));
     if (srcId && sprites[srcId]) {
+      commitFloat();
       const tpl = flatGrid(sprites[srcId]);
       const tplH = tpl.length, tplW = tpl[0].length;
       const ox = Math.floor((w - tplW) / 2);

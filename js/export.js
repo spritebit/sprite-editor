@@ -3,6 +3,7 @@
 // ════════════════════════════════════════════════════════════════════
 // PDF nutzt jsPDF aus vendor/, geladen in editor.html (window.jspdf).
 // PNG und PDF zeigen den aktuellen Frame, GIF und Spritesheet alle Frames.
+import { commitFloat } from './selection.js';
 import { getPal, getSprite, listSprites, getPaletteByName, frameDuration, flatGrid, emptyGrid } from './state.js';
 import { paintGrid } from './raster.js';
 import { encodeGif } from './gif.js';
@@ -364,6 +365,7 @@ export function initExport() {
   onLangChange(() => syncFrameNote(framesToExport().length));
 
   document.getElementById('export-gif-btn').addEventListener('click', async () => {
+    commitFloat(); // was noch schwebt, gehört mit ins Bild
     const scale = Number(scaleSel.value) || 8;
     const sp = getSprite();
     // Je Tag eine Datei — in der Richtung des Tags.
@@ -391,6 +393,7 @@ export function initExport() {
   const embedPalette = () => /** @type {HTMLInputElement} */ (document.getElementById('export-embed-palette'))?.checked;
 
   document.getElementById('export-png-btn').addEventListener('click', async () => {
+    commitFloat(); // was noch schwebt, gehört mit ins Bild
     const scale = Number(scaleSel.value) || 8;
     const ids = framesToExport();
     const sp = getSprite();
@@ -419,6 +422,7 @@ export function initExport() {
   });
 
   document.getElementById('export-sheet-btn').addEventListener('click', async () => {
+    commitFloat(); // was noch schwebt, gehört mit ins Bild
     const scale = Number(scaleSel.value) || 8;
     const sheet = buildSheet(scale);
     if (!sheet) { showInfoToast(t('exp.noSprites')); return; }
@@ -441,6 +445,7 @@ export function initExport() {
   });
 
   document.getElementById('export-pdf-btn').addEventListener('click', async () => {
+    commitFloat(); // was noch schwebt, gehört mit ins Bild
     if (!window.jspdf || !window.jspdf.jsPDF) {
       showInfoToast(t('exp.pdfMissing'));
       return;

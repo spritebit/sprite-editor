@@ -365,3 +365,60 @@ test('ein freies Teil hängt an der Seite, die zur Bildmitte zeigt', () => {
   for (let y = 6; y <= 14; y++) for (let x = 6; x <= 14; x++) m[y][x] = 1;
   assert.deepEqual(autoPivot(m, 'free'), { x: 10, y: 10 });
 });
+
+// ── Frames anhängen (appendMotion) ───────────────────────────────────
+import { appendMotion } from '../js/rig.js';
+import { makeSprite, mapFrames } from '../js/state.js';
+
+const figure = () => makeSprite({
+  name: 'f', palette: 'golden', frames: [{ cels: [cel()] }, { cels: [cel()] }],
+  layers: [{ name: 'Rumpf', part: { role: 'torso', pivot: { x: 3, y: 4 } } }],
+});
+const run = sp => appendMotion(sp, buildFrames(sp.frames[sp.frame].cels, sp.layers, 'run', 4, 1), 'Rennen');
+
+test('mehrmals erzeugen: gleiche Frames, gleiche Zahl, Grundframe bleibt aktiv', () => {
+  const sp = figure();
+  const base = sp.frames[0];
+  run(sp);
+  const first = JSON.stringify(sp.frames);
+  for (let i = 0; i < 3; i++) run(sp);
+  assert.equal(sp.frames.length, 2 + 4);
+  assert.equal(JSON.stringify(sp.frames), first, 'die Figur wandert nicht');
+  assert.equal(sp.frames[sp.frame], base);
+  assert.deepEqual(sp.tags.map(g => [g.name, g.from, g.to]), [['Rennen', 2, 5]]);
+});
+
+test('Grundframe hinter der alten Bewegung: er bleibt es auch danach', () => {
+  const sp = figure();
+  run(sp);
+  sp.frames.push({ cels: [cel()], dur: 0 });
+  const base = sp.frames[6];
+  sp.frame = 6;
+  run(sp);
+  assert.equal(sp.frames[sp.frame], base);
+  assert.equal(sp.frames.length, 3 + 4);
+  assert.deepEqual([sp.tags[0].from, sp.tags[0].to], [3, 6]);
+});
+
+test('Grundframe mitten in der alten Bewegung wird nicht weggeworfen', () => {
+  const sp = figure();
+  run(sp);
+  const base = sp.frames[sp.frame = 3];
+  run(sp);
+  assert.equal(sp.frames[sp.frame], base);
+  assert.equal(sp.frames.length, 3 + 4);
+});
+
+// ── Gelenke wandern mit dem Bild (state.js mapFrames) ────────────────
+test('mapFrames: ohne Angabe wächst das Gelenk mit, sonst gilt die Abbildung', () => {
+  const big = g => Array.from({ length: 12 }, () => Array(12).fill(g[0][0]));
+  const a = figure();
+  mapFrames(a, big);
+  assert.deepEqual(a.layers[0].part.pivot, { x: 6, y: 8 });
+  const b = figure();
+  mapFrames(b, big, p => ({ x: p.x + 3, y: p.y + 3 }));
+  assert.deepEqual(b.layers[0].part.pivot, { x: 6, y: 7 });
+  const c = figure();
+  mapFrames(c, g => g, p => ({ x: p.x - 9, y: p.y + 99 }));
+  assert.deepEqual(c.layers[0].part.pivot, { x: 0, y: 6 }, 'nie außerhalb der Fläche');
+});

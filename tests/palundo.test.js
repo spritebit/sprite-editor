@@ -79,3 +79,23 @@ test('Farbwähler: ein Schritt je Öffnen, gemalte Pixel bleiben außen vor', ()
   assert.equal(sprites.s.frames[0].cels[0][0][1], 2, 'das Gemalte bleibt');
   assert.equal(canUndo(), false, 'nur ein Schritt');
 });
+
+test('Palette anlegen zurücknehmen: ein später angelegter Sprite behält sie', () => {
+  setup();
+  recordPalettes(() => { customPalettes.neu = { 1: '#123456' }; paletteColorNames.neu = { 1: 'Haut' }; });
+  sprites.t = makeSprite({ name: 't', palette: 'neu', frames: [{ cels: [[[1]]] }] });
+  undo();
+  assert.equal(sprites.t.palette, 'neu');
+  assert.deepEqual(customPalettes.neu, { 1: '#123456' });
+  assert.deepEqual(paletteColorNames.neu, { 1: 'Haut' });
+  redo();
+  assert.deepEqual(customPalettes.neu, { 1: '#123456' });
+  delete sprites.t;
+});
+
+test('Palette anlegen zurücknehmen: ohne Nutzer verschwindet sie', () => {
+  setup();
+  recordPalettes(() => { customPalettes.neu = { 1: '#123456' }; });
+  undo();
+  assert.equal(customPalettes.neu, undefined);
+});

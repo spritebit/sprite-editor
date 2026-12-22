@@ -36,6 +36,12 @@ export function clampRange(sp, r) {
   return { f0: r.f0, f1: Math.min(r.f1, n - 1), l0: r.l0, l1: Math.min(r.l1, L - 1) };
 }
 
+/** Oberste gesperrte Ebene zwischen l0 und l1 (inklusive) — oder null. */
+export function lockedLayerIn(sp, l0, l1) {
+  for (let l = Math.min(l1, sp.layers.length - 1); l >= Math.max(0, l0); l--) if (sp.layers[l].locked) return sp.layers[l];
+  return null;
+}
+
 // Kopien mit derselben Teilung untereinander.
 function copier() {
   const memo = new Map();

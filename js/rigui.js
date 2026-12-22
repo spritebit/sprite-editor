@@ -9,19 +9,21 @@
 // Hinten angehängt, mit einem Tag, der wie die Bewegung heißt. Gibt es den
 // Tag schon, werden SEINE Frames ersetzt — man kann also die Stärke
 // durchprobieren, ohne hinterher aufzuräumen. Der Grundframe selbst wird nie
-// angefasst: er ist die Vorlage, aus der alles gerechnet wird.
+// angefasst: er ist die Vorlage, aus der alles gerechnet wird. Man bleibt auch
+// auf ihm stehen — sonst rechnete der nächste Versuch aus dem Ergebnis des
+// letzten, und die Figur wanderte mit jedem Mal ein Stück weiter.
 //
 // Alles zusammen ist EIN Undo-Schritt.
 import { getSprite, getPaletteByName, flatCels, clearSelection } from './state.js';
-import { TEMPLATES, TEMPLATE_NAMES, buildFrames, hasRig, rigParts } from './rig.js';
+import { TEMPLATES, TEMPLATE_NAMES, buildFrames, appendMotion, hasRig, rigParts } from './rig.js';
 import { iconSvg } from './icons.js';
+import { esc } from './esc.js';
 import { renderAll } from './render.js';
 import { recordOp } from './history.js';
 import { saveState } from './storage.js';
 import { commitFloat } from './selection.js';
 import { stop as stopPlayback } from './frames.js';
 import { showInfoToast } from './toast.js';
-import { tagsDelete, TAG_COLORS } from './tags.js';
 import { gridToCanvas } from './raster.js';
 import { t, onLangChange } from './i18n.js';
 
@@ -56,39 +58,7 @@ export function generate(name, n, s) {
   if (!sp || !hasRig(sp)) return 0;
   const cels = buildFrames(sp.frames[sp.frame].cels, sp.layers, name, n, s);
   if (!cels.length) return 0;
-  const label = tagName(name);
-
-  recordOp(() => {
-    // Lief die Bewegung schon einmal durch, stehen ihre Frames noch da —
-    // weg damit, sonst wächst der Sprite bei jedem Versuch.
-    const old = sp.tags.find(g => g.name === label);
-    if (old) {
-      const ids = [];
-      for (let f = old.from; f <= old.to; f++) ids.push(f);
-      // Den Grundframe nie wegwerfen — aus ihm wird gerechnet.
-      const keep = ids.indexOf(sp.frame);
-      if (keep >= 0) ids.splice(keep, 1);
-      if (ids.length) {
-        for (const f of [...ids].sort((a, b) => b - a)) sp.frames.splice(f, 1);
-        tagsDelete(sp.tags, ids);
-      }
-    }
-
-    // Hinten anhängen verschiebt keine Frame-Nummer, also auch keinen Tag.
-    // (tagsInsert wäre hier sogar falsch: es ließe den LETZTEN vorhandenen
-    // Tag mitwachsen und die neue Bewegung verschlucken.)
-    const start = sp.frames.length;
-    for (const c of cels) sp.frames.push({ cels: c, dur: 0 });
-
-    // Den Tag auf die neuen Frames setzen — oder neu anlegen. Immer vorwärts:
-    // ein Laufzyklus im Hin und Her liefe die zweite Hälfte rückwärts.
-    const g = sp.tags.find(x => x.name === label);
-    const to = start + cels.length - 1;
-    if (g) { g.from = start; g.to = to; }
-    else sp.tags.push({ name: label, from: start, to, color: TAG_COLORS[sp.tags.length % TAG_COLORS.length], dir: 'forward' });
-
-    sp.frame = start;
-  });
+  recordOp(() => appendMotion(sp, cels, tagName(name)));
   return cels.length;
 }
 
@@ -155,7 +125,7 @@ function fillOnly() {
   const sp = getSprite();
   const keep = sel.value;
   sel.innerHTML = `<option value="-1">${t('rig.onlyAll')}</option>`
-    + (sp ? rigParts(sp).map(p => `<option value="${p.i}">${t('rig.role.' + p.role)} — ${p.name}</option>`).join('') : '');
+    + (sp ? rigParts(sp).map(p => `<option value="${p.i}">${t('rig.role.' + p.role)} — ${esc(p.name)}</option>`).join('') : '');
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : '-1';
 }
 

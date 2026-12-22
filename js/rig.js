@@ -23,6 +23,8 @@
 // Bedienung steckt im Ebenen-Panel (layers.js), das Malen des Gelenks in
 // app.js.
 
+import { tagsDelete, TAG_COLORS } from './tags.js';
+
 /**
  * Die Rollen, in der Reihenfolge, in der sie im Panel stehen. Gedacht ist
  * die Seitenansicht: „hinten“ und „vorne“ sind die beiden Arme bzw. Beine,
@@ -513,4 +515,37 @@ export function buildFrames(base, layers, name, n = 0, strength = 1) {
     const body = pose.torso || REST;
     return buildFrame(base, layers, pose, part => freePose(name, p, strength, part, body));
   });
+}
+
+/**
+ * Fertige Frames als Bewegung `label` an den Sprite hängen: hinten dran, mit
+ * einem Tag dieses Namens. Gibt es den Tag schon, werden seine Frames ersetzt.
+ * Danach steht der Sprite weiter auf dem Grundframe, aus dem gerechnet wurde.
+ */
+export function appendMotion(sp, cels, label) {
+  const base = sp.frames[sp.frame];
+  // Lief die Bewegung schon einmal durch, stehen ihre Frames noch da —
+  // weg damit, sonst wächst der Sprite bei jedem Versuch.
+  const old = sp.tags.find(g => g.name === label);
+  if (old) {
+    const ids = [];
+    // Den Grundframe nie wegwerfen — aus ihm wird gerechnet.
+    for (let f = old.from; f <= old.to; f++) if (sp.frames[f] !== base) ids.push(f);
+    sp.frames = sp.frames.filter((_, f) => !ids.includes(f));
+    tagsDelete(sp.tags, ids);
+  }
+
+  // Hinten anhängen verschiebt keine Frame-Nummer, also auch keinen Tag.
+  // (tagsInsert wäre hier sogar falsch: es ließe den LETZTEN vorhandenen
+  // Tag mitwachsen und die neue Bewegung verschlucken.)
+  const from = sp.frames.length, to = from + cels.length - 1;
+  for (const c of cels) sp.frames.push({ cels: c, dur: 0 });
+
+  // Den Tag auf die neuen Frames setzen — oder neu anlegen. Immer vorwärts:
+  // ein Laufzyklus im Hin und Her liefe die zweite Hälfte rückwärts.
+  const g = sp.tags.find(x => x.name === label);
+  if (g) { g.from = from; g.to = to; }
+  else sp.tags.push({ name: label, from, to, color: TAG_COLORS[sp.tags.length % TAG_COLORS.length], dir: 'forward' });
+
+  sp.frame = sp.frames.indexOf(base);
 }

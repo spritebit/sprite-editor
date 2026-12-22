@@ -71,7 +71,8 @@ export function flip(axis) {
     return 'Auswahl';
   }
 
-  recordOp(() => { mapFrames(sp, flipFn); });
+  const W = sp.grid[0].length, H = sp.grid.length;
+  recordOp(() => { mapFrames(sp, flipFn, p => (axis === 'h' ? { x: W - p.x, y: p.y } : { x: p.x, y: H - p.y })); });
   done();
   return 'Sprite';
 }
@@ -105,7 +106,8 @@ export function rotate90() {
   }
 
   commitFloat(); // erst absetzen, sonst verfällt der Inhalt beim Abwählen
-  recordOp(() => { mapFrames(sp, rotateRows); });
+  const oldH = sp.grid.length;
+  recordOp(() => { mapFrames(sp, rotateRows, p => ({ x: oldH - p.y, y: p.x })); });
   clearSelection();
   done();
   return 'Sprite';
@@ -284,7 +286,7 @@ export function trimToContent() {
 
   recordOp(() => {
     mapFrames(sp, g => Array.from({ length: b.h }, (_, y) =>
-      Array.from({ length: b.w }, (_, x) => g[b.y + y][b.x + x])));
+      Array.from({ length: b.w }, (_, x) => g[b.y + y][b.x + x])), p => ({ x: p.x - b.x, y: p.y - b.y }));
   });
   clearSelection();
   done();
@@ -316,7 +318,7 @@ export function centerContent() {
         if (nx >= 0 && ny >= 0 && nx < W && ny < H) out[ny][nx] = v;
       }
       return out;
-    });
+    }, p => ({ x: p.x + dx, y: p.y + dy }));
   });
   clearSelection();
   done();
@@ -358,7 +360,7 @@ export function resizeSpriteCanvas(id, newW, newH, anchor = 'center') {
         else lost++;
       }
       return out;
-    });
+    }, p => ({ x: p.x + dx, y: p.y + dy }));
   });
   // Nur die Auswahl im aktiven Sprite ist betroffen — sie würde sonst
   // außerhalb der neuen Fläche liegen.

@@ -139,3 +139,12 @@ test('kopieren hält Verknüpfungen innerhalb des Bereichs', () => {
   assert.equal(sp.frames[2].cels[0], sp.frames[3].cels[0]);
   assert.notEqual(sp.frames[2].cels[0], sp.frames[0].cels[0]);
 });
+
+test('lockedLayerIn findet gesperrte Ebenen nur im Bereich', () => {
+  const sp = { layers: [{ name: 'a', locked: true }, { name: 'b' }, { name: 'c', locked: true }] };
+  assert.equal(lockedLayerIn(sp, 1, 1), null);
+  assert.equal(lockedLayerIn(sp, 0, 1).name, 'a');
+  assert.equal(lockedLayerIn(sp, 0, 9).name, 'c');
+  assert.equal(lockedLayerIn(sp, -3, 1).name, 'a');
+});
+import { lockedLayerIn } from '../js/cels.js';

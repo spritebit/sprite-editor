@@ -21,6 +21,7 @@ import { renderAll } from './render.js';
 import { saveState } from './storage.js';
 import { recordOp, recordCustom, recordPalettes } from './history.js';
 import { commitFloat } from './selection.js';
+import { esc } from './esc.js';
 import {
   permFromOrder, invertPerm, isIdentity, permutePalette, permuteMaterials, remapGrid, shadeOrder,
 } from './palorder.js';
@@ -448,10 +449,10 @@ function colorRow(i, hexValue, name = '') {
   row.className = 'pal-color-row';
   row.innerHTML =
     `<span class="pal-idx">${i}</span>` +
-    `<input type="color" data-idx="${i}" value="${hexValue}" aria-label="${t('pal.colorAria', { i })}">` +
+    `<input type="color" data-idx="${i}" value="${esc(hexValue)}" aria-label="${t('pal.colorAria', { i })}">` +
     `<input type="text" class="pal-name" data-idx="${i}" maxlength="40" spellcheck="false"` +
     ` aria-label="${t('pal.nameAria', { i })}" title="${t('pal.nameTitle')}">` +
-    `<span class="pal-hex">${hexValue}</span>`;
+    `<span class="pal-hex">${esc(hexValue)}</span>`;
   const nameInp = /** @type {HTMLInputElement} */ (row.querySelector('.pal-name'));
   nameInp.placeholder = colorLabel(i);
   nameInp.value = name;
