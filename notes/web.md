@@ -1,3 +1,19 @@
+# 3.9.1
+
+## Deutsch
+
+- „Bewegung beschreiben“ mit einem Sprachmodell auf deinem Rechner gibt es im Browser nicht mehr. Damit eine Webseite das Modell erreicht, muss man in LM Studio CORS einschalten — und dann darf jede Webseite, die du offen hast, es benutzen. Das ist mir für alle zu unsicher. Bewegungen erzeugst du wie zuvor: Vorlage, Bilder und Stärke stellst du selbst ein.
+- Hast du es benutzt? Dann schalte CORS in LM Studio wieder aus: den Server mit „lms server stop“ anhalten und einmal ohne --cors starten, oder CORS in den Einstellungen des Servers abschalten.
+- Die Startseite ist neu: Eine Figur läuft durch die Landschaft und zeigt, was der Editor aus einem einzigen Bild macht. Mit den Knöpfen darunter steht, läuft, rennt oder springt sie. Bäume, Stadt, Wiese und Tiere sind passend dazu neu gezeichnet.
+- „Skizze zu Pixel-Art“ zum Ausprobieren findest du jetzt auf der Seite Funktionen.
+
+## English
+
+- “Describe the movement” with a language model on your computer is no longer available in the browser. For a website to reach the model, you have to switch on CORS in LM Studio — and then any website you have open may use it. That is not safe enough for everyone. You make movements as before: you set template, frames and strength yourself.
+- Did you use it? Then switch CORS off again in LM Studio: stop the server with “lms server stop” and start it once without --cors, or switch CORS off in the server settings.
+- The start page is new: a character walks through the scenery and shows what the editor makes out of a single drawing. With the buttons below it stands, walks, runs or jumps. Trees, city, meadow and animals have been redrawn to match.
+- You can now try “sketch to pixel art” on the Features page.
+
 # 3.9.0
 
 ## Deutsch
