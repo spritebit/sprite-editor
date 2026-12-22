@@ -1,3 +1,31 @@
+# 3.9.0
+
+## Deutsch
+
+- Bewegung beschreiben statt einstellen: Läuft auf deinem Rechner ein Sprachmodell, zum Beispiel in LM Studio, kannst du im Fenster „Bewegung erzeugen“ einfach hinschreiben, was die Figur tun soll — „müder, schwerer Gang“ oder „panisch weglaufen“. Das Modell stellt Vorlage, Bilder und Stärke ein, du siehst das Ergebnis sofort in der Vorschau, kannst nachstellen und erzeugst wie bisher selbst. Auch „etwas schwächer“ oder „doppelt so langsam“ geht. Passt keine Vorlage, etwa beim Tanzen, steht das dabei.
+- Das Sprachmodell ist freiwillig und ab Werk aus. Eingeschaltet wird es unter Einstellungen → KI (lokal), dort steht auch, wie du es verbindest. Der Editor nimmt nur Adressen auf deinem Rechner oder in deinem Heimnetz an: Deine Beschreibung geht nicht ins Internet, und deine Zeichnungen werden gar nicht übertragen.
+- Verschobene Auswahl geht nicht mehr verloren: Hattest du etwas verschoben und noch nicht abgesetzt, fehlte es beim Speichern, im Autosave, beim Projektwechsel, beim Duplizieren und in den Exporten. Jetzt ist es überall dabei.
+- Bewegung erzeugen: Mehrmals probieren verändert die Figur nicht mehr. Du bleibst danach auf dem Ausgangsbild stehen, statt zu den neuen Frames zu springen — vorher rechnete der nächste Versuch aus dem Ergebnis des letzten, und die Figur wanderte jedes Mal ein Stück.
+- Gelenke wandern mit dem Bild, wenn du die Größe änderst, zuschneidest, zentrierst, spiegelst oder drehst. „Gelenk setzen“ bleibt nach einem Ebenenwechsel nicht mehr hängen, und Esc beendet es.
+- Gesperrte Ebenen bleiben wirklich, wie sie sind — auch bei den Pfeiltasten, beim Spiegeln und Drehen einer Auswahl und beim Ausschneiden, Einfügen, Verschieben, Leeren und Verknüpfen in der Timeline.
+- Masken und Auswahl: Verschiebst du etwas in der Maske, landet es wieder in der Maske und nicht mehr im Bild. Und füllst du eine schwebende Auswahl und änderst danach ihre Größe, bleibt die neue Farbe.
+- Palette rückgängig machen: Benutzt ein später angelegter Sprite die Palette schon, bleibt sie erhalten — vorher zeigte er falsche Farben.
+- Fotos mit sehr vielen freien Farben: Über 65.280 davon in einem Sprite wurden falsch gespeichert, jetzt stimmen sie. Die .sb-Datei hat nicht so viel Platz, dort werden bei so vielen Farben die letzten kaum sichtbar gerundet.
+- Sicherer bei fremden Dateien: Namen und Farben aus einer Datei können im Editor keinen Code mehr ausführen.
+
+## English
+
+- Describe a movement instead of setting it up: if a language model runs on your computer, for example in LM Studio, you can simply write what the figure should do in the “Make a movement” dialog — “tired, heavy walk” or “running away in panic”. The model sets template, frames and strength, you see the result in the preview right away, can adjust it, and generate it yourself as before. “A bit weaker” or “twice as slow” works too. If no template fits, dancing for example, it says so.
+- The language model is optional and switched off by default. Switch it on under Settings → AI (local), which also explains how to connect it. The editor only accepts addresses on your computer or home network: your description does not go to the internet, and your drawings are not transferred at all.
+- A moved selection no longer gets lost: if you had moved something and not put it down yet, it was missing when saving, in the autosave, when switching projects, when duplicating and in the exports. Now it is included everywhere.
+- Make a movement: trying several times no longer changes the figure. You stay on the frame you started from instead of jumping to the new frames — before, the next attempt was computed from the result of the last one, and the figure drifted a little each time.
+- Joints travel with the image when you resize, trim, centre, flip or rotate it. Setting a joint no longer gets stuck after you switch layers, and Esc ends it.
+- Locked layers really stay as they are — also with the arrow keys, when flipping and rotating a selection, and when cutting, pasting, moving, clearing and linking in the timeline.
+- Masks and selections: if you move something inside a mask, it lands back in the mask and no longer in the image. And if you fill a floating selection and then resize it, the new colour stays.
+- Undoing a palette: if a sprite you created later already uses the palette, it is kept — before, that sprite showed wrong colours.
+- Photos with a great many free colours: more than 65,280 of them in one sprite were saved incorrectly, now they are right. The .sb file does not have that much room, so with that many colours the last ones are rounded there, barely visibly.
+- Safer with files from others: names and colours in a file can no longer run code in the editor.
+
 # 3.8.0
 
 ## Deutsch
