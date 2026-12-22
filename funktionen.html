@@ -90,8 +90,8 @@
       <div class="scene-ground"></div>
       <div class="scene-scrim"></div>
       <div class="bird bird--hero">
-        <img src="assets/landing/bird-a.png" alt="" width="17" height="7">
-        <img src="assets/landing/bird-b.png" alt="" width="17" height="7">
+        <img src="assets/landing/scene-bird-a.png" alt="" width="13" height="10">
+        <img src="assets/landing/scene-bird-b.png" alt="" width="13" height="10">
       </div>
     </div>
     <div class="stage-inner page-head">
@@ -174,6 +174,61 @@
       <li>Den Rest von Hand mit Stift und Radierer verfeinern.</li>
     </ol>
   </section>
+
+  <!-- Skizze · aus einer Zeichnung wird Pixel-Art (js/landing-sketch.js, js/sketch.js) -->
+  <section class="band" id="skizze" aria-labelledby="h-skizze">
+    <p class="eyebrow" data-i18n="s2.eyebrow">Skizze → Sprite</p>
+    <h2 id="h-skizze" data-i18n="s2.h2">Aus deiner Skizze wird Pixel-Art.</h2>
+
+    <div class="sketch">
+      <div class="sketch-demo">
+        <div class="sketch-pair">
+          <figure class="sketch-fig">
+            <canvas class="sketch-src" id="sketch-src" width="240" height="240" data-i18n-attr="aria-label:demo.sketchAlt"
+                    aria-label="Die Vorlage: eine gezeichnete Skizze oder dein eigenes Bild."></canvas>
+            <figcaption data-i18n="demo.sketchCap">Vorlage</figcaption>
+          </figure>
+          <span class="sketch-arrow" aria-hidden="true">→</span>
+          <figure class="sketch-fig">
+            <canvas class="sketch-out" id="sketch-out" width="32" height="32" data-i18n-attr="aria-label:demo.resultAlt"
+                    aria-label="Das Ergebnis: dieselbe Vorlage als Pixel-Art."></canvas>
+            <figcaption data-i18n="demo.resultCap">Pixel-Art</figcaption>
+          </figure>
+        </div>
+        <div class="sketch-tools">
+          <label class="try-btn sketch-upload">
+            <input type="file" id="sketch-file" accept="image/*" hidden>
+            <span data-i18n="demo.upload">Eigene Skizze laden …</span>
+          </label>
+          <button type="button" class="try-btn" id="sketch-sample" data-i18n="demo.sketchSample">Beispiel</button>
+          <div class="sketch-sizes" role="group" data-i18n-attr="aria-label:demo.size" aria-label="Größe">
+            <button type="button" class="try-btn" data-size="16" aria-pressed="false">16</button>
+            <button type="button" class="try-btn" data-size="24" aria-pressed="false">24</button>
+            <button type="button" class="try-btn" data-size="32" aria-pressed="true">32</button>
+          </div>
+        </div>
+        <div class="pal-row" role="group" data-i18n-attr="aria-label:demo.palettes" aria-label="Paletten">
+          <button type="button" class="pal-btn" data-pal="wald" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.forest">Wald</span></button>
+          <button type="button" class="pal-btn" data-pal="abend" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.dusk">Abend</span></button>
+          <button type="button" class="pal-btn" data-pal="eis" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.ice">Eis</span></button>
+          <button type="button" class="pal-btn" data-pal="grau" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.gray">Grau</span></button>
+        </div>
+      </div>
+      <div class="swap-text">
+        <p class="section-lead" data-i18n="s2.lead">
+          Zeichne auf Papier, mach ein Foto davon und öffne es mit „Eigene Skizze laden …“ — die
+          Striche werden zur Kontur, geschlossene Flächen füllen sich, und die Palette bestimmst du selbst.
+        </p>
+        <ul class="facts" data-i18n-html="s2.facts">
+          <li>Dein Bild bleibt <span class="fact-key">in deinem Browser</span> — nichts wird hochgeladen.</li>
+          <li>Im Editor geht das genauso mit der <span class="fact-key">Schablone</span>, samt Feinschliff und Licht.</li>
+          <li>Das Bild merkt sich nur Nummern: <span class="fact-key">Palette tauschen</span> färbt alles um.</li>
+        </ul>
+        <a class="btn btn--primary" id="sketch-cta" href="editor.html"><span data-i18n="s2.cta">Im Editor weitermalen</span><span class="ver" data-version="web"></span></a>
+      </div>
+    </div>
+  </section>
+
   <section class="stage stage--closer" aria-labelledby="h-closer">
     <div class="scene" aria-hidden="true">
       <div class="scene-sky"></div>
@@ -263,6 +318,8 @@
 <script src="js/site-links.js"></script>
 <script src="js/landing-i18n.js"></script>
 <script src="js/landing-fx.js"></script>
+<!-- Skizzen-Demo — ein Modul, läuft nach dem Parsen. -->
+<script type="module" src="js/landing-sketch.js"></script>
 <script src="js/pwa.js"></script>
 
 </body>

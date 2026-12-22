@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════
-// LANDING-SKETCH — Abschnitt 02 der Startseite: Skizze → Pixel-Art
+// LANDING-SKETCH — Funktionen-Seite: Skizze → Pixel-Art
 // ════════════════════════════════════════════════════════════════════
 // Eine Beispiel-Skizze oder ein eigenes Bild (laden oder auf den Abschnitt
 // ziehen) wird zu Pixel-Art — die Rechnung steht in js/sketch.js. Größe und

@@ -25,6 +25,9 @@ FILES = ['./', 'index.html', 'editor.html', 'funktionen.html', 'export.html',
 DIRS = ['js', 'vendor', 'assets']
 # Nur für Suchmaschinen/Link-Vorschauen, offline nutzlos
 SKIP = {'assets/og-image.png'}
+# Frühere Kulisse (vor tools/make_scene.py) — liegt noch im Ordner, keine Seite zeigt sie.
+SKIP |= {'assets/landing/%s.png' % n for n in (
+    'bird-a', 'bird-b', 'cat-gray', 'clouds', 'deco-band', 'dog-brown', 'dog-cream', 'skyline')}
 # Endungen, die nie ausgeliefert werden: .d.ts beschreibt nur Typen für
 # `npm run check` und wird weder vom Browser noch vom Worker geladen.
 SKIP_EXT = ('.d.ts',)

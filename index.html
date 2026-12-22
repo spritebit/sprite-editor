@@ -91,6 +91,7 @@
       "Auswahl per Rechteck, Lasso und Farbauswahl; freies Drehen, Spiegeln und Verschieben",
       "Ebenen mit Deckkraft, Sperre und Masken",
       "Animation: Timeline als Raster aus Ebenen und Frames, Tags, verknüpfte Zellen, Onion Skin",
+      "Bewegungen erzeugen: Figur in Körperteile zerlegen und Laufen, Rennen, Sprung oder Schlag rechnen lassen",
       "Tilemaps für Spiel-Levels mit Kachelsatz, Auto- und Manuell-Modus",
       "Licht und Schlagschatten als eigene, jederzeit änderbare Ebenen",
       "Index-basierte Paletten mit bis zu 255 Farben, 17 eingebaute Paletten",
@@ -127,82 +128,86 @@
 
 <main id="inhalt">
 
-  <section class="stage stage--hero">
-
+  <!-- ══════════════════════════════════════════════════════════════
+       Kopf — eine Figur läuft durch die Kulisse. Die Streifen
+       fig-*.png hat der eigene Bewegungs-Generator gerechnet (js/rig.js);
+       die Knöpfe schaltet js/landing-fx.js um.
+       ═══════════════════════════════════════════════════════════ -->
+  <section class="stage stage--run" id="run" data-motion="walk">
     <div class="scene" aria-hidden="true">
       <div class="scene-sky"></div>
       <div class="layer layer--clouds"></div>
       <div class="layer layer--skyline"></div>
-      <!-- Der Streifen Wiese gibt dem Hund unten rechts Boden unter die
-           Pfoten. Liegt ueber der Skyline, aber unter dem Lese-Schleier. -->
+      <div class="layer layer--trees"></div>
       <div class="scene-ground"></div>
-      <div class="scene-scrim"></div>
-      <div class="bird bird--hero">
-        <img src="assets/landing/bird-a.png" alt="" width="17" height="7">
-        <img src="assets/landing/bird-b.png" alt="" width="17" height="7">
-      </div>
-
-      <!-- Unten auf der Wiese, mittig auf der rechten Drittel-Linie (66,7 %).
-           .actor-face zentriert sich per translateX(-50%), --x ist also
-           die Mitte des Hundes, nicht seine linke Kante. -->
-      <div class="actor actor--hero" style="--x:66.7%; --base:14px; --bob-dur:3.4s">
-        <span class="actor-face"><img class="actor-body" src="assets/landing/dog-cream.png" alt="" width="53" height="55"></span>
-      </div>
     </div>
 
-    <div class="stage-inner hero-grid">
-      <div class="hero-text">
-        <p class="eyebrow" data-i18n="hero.eyebrow">spritebit · Fang klein an.</p>
-        <h1 data-i18n="hero.h1">Pixel Art Editor für Sprites</h1>
-        <p class="lead" data-i18n="hero.lead">
-          Ein leeres Raster, eine Handvoll Farben, und du malst los. Der Editor läuft
-          komplett im Browser — kein Konto, keine Cloud.
-        </p>
-        <ul class="hero-chips" data-i18n-html="hero.chips">
-          <li>Frames &amp; GIF</li>
-          <li>Ebenen</li>
-          <li>Tilemaps</li>
-          <li>Für Spiele</li>
-          <li>Läuft offline</li>
-          <li>Kein Konto</li>
-        </ul>
+    <div class="stage-inner run-text">
+      <h1 data-i18n-html="run.h1"><span>Zeichne eine Figur.</span> <span>Dann lass sie laufen.</span></h1>
+      <p class="lead" data-i18n="run.lead">spritebit ist ein kostenloser Pixel-Art-Editor im Browser. Du malst eine Figur, sagst, was Arm und was Bein ist, und der Editor rechnet dir daraus die Animation.</p>
+      <div class="cta-row">
+        <a class="btn btn--primary btn--lg" href="editor.html"><span data-i18n="run.cta">Jetzt im Browser zeichnen</span><span class="ver" data-version="web"></span></a>
+        <a class="btn btn--ghost btn--lg" data-link="download" data-link-soon data-link-state="download" href="#" data-i18n-attr="title:hero.ctaDownloadTitle" title="Fast dieselben Funktionen als Windows-Programm — mit Zeichenflächen bis 8192 × 8192 Pixel (im Browser bis 1024 × 1024). Aktualisiert sich selbst."><svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span data-when="ready"><span data-i18n="hero.ctaDownload">Desktop-App für Windows</span><span class="ver" data-version="desktop"></span></span><span data-when="soon" hidden><span data-i18n="hero.ctaDesktop">Desktop-App</span> <span class="soon-badge" data-i18n="soon">bald</span></span></a>
       </div>
+      <p class="run-free" data-i18n="run.free">Ohne Konto, ohne Abo, Open Source.</p>
+    </div>
 
-      <!-- Rechte Spalte: die Wege hinein — sonst wächst die linke Spalte in die Kulisse. -->
-      <div class="hero-cta">
-        <!-- Zwei Wege hinein (groß): Browser und Desktop-App. Darunter klein:
-             die Web-Version als Browser-App installieren (nur wenn der Browser
-             es anbietet, js/pwa.js) und der Quellcode beider Repos. Ziele in js/site-links.js. -->
-        <div class="cta-row">
-          <a class="btn btn--primary btn--lg" href="editor.html"><span data-i18n="hero.ctaWeb">Im Browser öffnen</span><span class="ver" data-version="web"></span></a>
-          <a class="btn btn--ghost btn--lg" data-link="download" data-link-soon data-link-state="download" href="#" data-i18n-attr="title:hero.ctaDownloadTitle" title="Dieselben Funktionen als Windows-Programm — mit Zeichenflächen bis 8192 × 8192 Pixel (im Browser bis 1024 × 1024). Aktualisiert sich selbst."><svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span data-when="ready"><span data-i18n="hero.ctaDownload">Desktop-App für Windows</span><span class="ver" data-version="desktop"></span></span><span data-when="soon" hidden><span data-i18n="hero.ctaDesktop">Desktop-App</span> <span class="soon-badge" data-i18n="soon">bald</span></span></a>
+    <div class="stage-inner run-stage">
+      <div class="run-actor">
+        <div class="fig" role="img" data-i18n-attr="aria-label:run.figAlt" aria-label="Pixel-Figur mit grüner Mütze und rotem Schal in Bewegung"></div>
+        <!-- Ohne JavaScript läuft die Figur einfach; die Knöpfe zeigt erst das Skript. -->
+        <div class="run-motions" role="group" data-i18n-attr="aria-label:run.motions" aria-label="Bewegung wählen" hidden>
+          <button type="button" data-set-motion="idle" aria-pressed="false" data-i18n="run.idle">Stehen</button>
+          <button type="button" data-set-motion="walk" aria-pressed="true" data-i18n="run.walk">Laufen</button>
+          <button type="button" data-set-motion="run" aria-pressed="false" data-i18n="run.run">Rennen</button>
+          <button type="button" data-set-motion="jump" aria-pressed="false" data-i18n="run.jump">Springen</button>
         </div>
-        <div class="cta-sub">
-          <button type="button" class="btn btn--ghost btn--sm" data-install hidden data-i18n-attr="title:end.installTitle" title="Installiert die Web-Version über den Browser: eigenes Fenster, Symbol im Startmenü, läuft offline. Das ist nicht die Desktop-App."><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M12 11v5M9.5 13.5h5"/></svg><span data-i18n="end.install">Als Browser-App installieren</span></button>
-          <span class="cta-gh">
-            <a class="btn btn--ghost btn--sm" data-link="github" href="https://github.com/spritebit/sprite-editor" rel="noopener"><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg><span data-i18n="foot.srcWeb">Quellcode (Web)</span></a>
-            <a class="btn btn--ghost btn--sm" data-link="githubRs" href="https://github.com/spritebit/spritebit-rs" rel="noopener"><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg><span data-i18n="foot.srcDesktop">Quellcode (Desktop)</span></a>
-            <a class="btn btn--ghost btn--sm btn--donate" data-link="donate" href="https://ko-fi.com/baloou" rel="noopener" target="_blank" data-i18n-attr="title:donate.title" title="Kostenlos bleibt spritebit sowieso. Spenden fließen in ein Code-Signatur-Zertifikat, damit Windows bei der Desktop-App nicht mehr warnt."><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg><span data-i18n="donate.label">spritebit unterstützen</span></a>
-          </span>
-        </div>
-        <a class="hero-link" href="desktop.html#installieren" data-i18n="hero.installLink">So installierst du die Desktop-App →</a>
-        <p class="hero-platforms" data-i18n-html="hero.platforms">Kostenlos · kein Abo · kein Konto · Open Source (MIT-Lizenz)</p>
-        <p class="hero-platforms" data-i18n-html="hero.sizes">Im Browser bis 1024 × 1024 Pixel · in der Desktop-App bis 8192 × 8192</p>
       </div>
-
     </div>
   </section>
   <!-- Die Kulisse „tropft“ Pixel für Pixel in die Seite (js/landing-fx.js). -->
   <div class="drip" aria-hidden="true" style="--drip: var(--ground)"><canvas></canvas></div>
   <!-- Gilt für alle Kulissen der Seite — steht einmal unter der ersten. -->
-  <p class="scene-credit" data-i18n="scene.credit">* Die Pixel-Art in den Kulissen dieser Seite stammt aus eigener Produktion — handgepixelt, ohne Zusatzstoffe.</p>
+  <p class="scene-credit" data-i18n="scene.credit">* Die Pixel-Art in den Kulissen dieser Seite stammt aus eigener Produktion, ohne Zusatzstoffe.</p>
 
-  <!-- ══════════════════════════════════════════════════════════════
-       01 — Probier’s aus · ein kleines Raster zum Ausprobieren (js/landing-paint.js)
-       ═══════════════════════════════════════════════════════════ -->
+  <!-- ══ Der Editor ═══════════════════════════════════════════════ -->
+  <section class="band" id="editor" aria-labelledby="h-editor">
+    <h2 id="h-editor" data-i18n="ed.h2">So sieht dein Arbeitsplatz aus</h2>
+    <img class="shot shot--editor" src="assets/landing/editor-de.png" width="1440" height="900" loading="lazy" data-i18n-attr="src:ed.img;alt:ed.alt" alt="Der spritebit-Editor: Werkzeuge oben, die Figur in der Mitte, darunter die Timeline mit den Laufbildern und den Körperteilen als Ebenen">
+    <ul class="points" data-i18n-html="ed.points">
+      <li><h3>Ebenen und Masken</h3><p>Arme, Kopf und Hintergrund bleiben getrennt und einzeln änderbar.</p></li>
+      <li><h3>Timeline mit Onion Skin</h3><p>Du siehst das vorige Bild durchscheinen und gibst jedem Bild sein eigenes Tempo.</p></li>
+      <li><h3>Paletten zum Tauschen</h3><p>Eine Farbe ändern, und jeder Pixel mit dieser Nummer zieht mit.</p></li>
+    </ul>
+    <p class="more"><a href="funktionen.html" data-i18n="ed.more">Alle Funktionen ansehen</a></p>
+  </section>
+
+  <!-- ══ Von der Figur zur Animation ══════════════════════════════ -->
+  <section class="band band--color band--mint" id="bewegung" aria-labelledby="h-bewegung">
+    <h2 id="h-bewegung" data-i18n="mo.h2">Ein Bild genügt für eine ganze Animation</h2>
+    <ol class="rig-steps">
+      <li>
+        <div class="rig-pic"><img src="assets/landing/fig.png" width="240" height="240" loading="lazy" data-i18n-attr="alt:mo.alt1" alt="Die fertig gemalte Figur"></div>
+        <h3 data-i18n="mo.s1h">Figur malen</h3>
+        <p data-i18n="mo.s1p">Von der Seite, mit so vielen Farben, wie du magst.</p>
+      </li>
+      <li>
+        <div class="rig-pic"><img src="assets/landing/fig-parts.png" width="312" height="288" loading="lazy" data-i18n-attr="alt:mo.alt2" alt="Dieselbe Figur in Kopf, Rumpf, Arme, Beine und Schal zerlegt, die Gelenke als gelbe Punkte"></div>
+        <h3 data-i18n="mo.s2h">In Körperteile zerlegen</h3>
+        <p data-i18n="mo.s2p">Jedes Teil kommt auf eine eigene Ebene. Die Gelenke, hier gelb, rät der Editor selbst.</p>
+      </li>
+      <li>
+        <div class="rig-pic"><div class="fig fig--run" role="img" data-i18n-attr="aria-label:mo.alt3" aria-label="Die Figur rennt"></div></div>
+        <h3 data-i18n="mo.s3h">Bewegung wählen</h3>
+        <p data-i18n="mo.s3p">Laufen, Rennen, Sprung, Schlag, Treffer und mehr. Laufen geht auch auf vier Beinen.</p>
+      </li>
+    </ol>
+    <p class="band-foot" data-i18n="mo.foot">Was herauskommt, ist ein Rohentwurf aus echten Einzelbildern. Du besserst ihn in der Timeline von Hand nach.</p>
+  </section>
+
+  <!-- ══ Zum Ausprobieren (js/landing-paint.js) ═══════════════════ -->
   <section class="band" id="malen" aria-labelledby="h-malen">
-    <p class="eyebrow" data-i18n-html="s1.eyebrow"><span class="st-num">01</span> Der erste Pixel</p>
-    <h2 id="h-malen" class="h2--mono" data-i18n="s1.h2">Probier’s einfach aus.</h2>
+    <h2 id="h-malen" data-i18n="s1.h2">Probier’s einfach aus.</h2>
 
     <div class="try">
       <div class="try-board">
@@ -227,159 +232,60 @@
         <ul class="facts" data-i18n-html="s1.facts">
           <li><span class="fact-key">Ziehen</span> malt durchgehend, <span class="fact-key">Rechtsklick</span> radiert.</li>
           <li>Alles bleibt in deinem Browser — <span class="fact-key">kein Konto</span>, nichts wird hochgeladen.</li>
-          <li>Weiter unten wird aus einer <span class="fact-key">Skizze</span> Pixel-Art.</li>
+          <li>Du hast schon eine Zeichnung? So wird aus deiner <a href="funktionen.html#skizze">Skizze Pixel-Art</a>.</li>
         </ul>
         <a class="btn btn--primary" href="editor.html"><span data-i18n="s1.cta">Im Editor weitermalen</span><span class="ver" data-version="web"></span></a>
       </div>
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════════════════════════════
-       02 — Skizze · aus einer Zeichnung wird Pixel-Art (js/landing-sketch.js, js/sketch.js)
-       ═══════════════════════════════════════════════════════════ -->
-  <section class="band band--warm" id="farbe" aria-labelledby="h-farbe">
-    <p class="eyebrow" data-i18n-html="s2.eyebrow"><span class="st-num">02</span> Skizze</p>
-    <h2 id="h-farbe" data-i18n="s2.h2">Aus deiner Skizze wird Pixel-Art.</h2>
-
-    <div class="sketch">
-      <div class="sketch-demo">
-        <div class="sketch-pair">
-          <figure class="sketch-fig">
-            <canvas class="sketch-src" id="sketch-src" width="240" height="240" data-i18n-attr="aria-label:demo.sketchAlt"
-                    aria-label="Die Vorlage: eine gezeichnete Skizze oder dein eigenes Bild."></canvas>
-            <figcaption data-i18n="demo.sketchCap">Vorlage</figcaption>
-          </figure>
-          <span class="sketch-arrow" aria-hidden="true">→</span>
-          <figure class="sketch-fig">
-            <canvas class="sketch-out" id="sketch-out" width="32" height="32" data-i18n-attr="aria-label:demo.resultAlt"
-                    aria-label="Das Ergebnis: dieselbe Vorlage als Pixel-Art."></canvas>
-            <figcaption data-i18n="demo.resultCap">Pixel-Art</figcaption>
-          </figure>
-        </div>
-        <div class="sketch-tools">
-          <label class="try-btn sketch-upload">
-            <input type="file" id="sketch-file" accept="image/*" hidden>
-            <span data-i18n="demo.upload">Eigene Skizze laden …</span>
-          </label>
-          <button type="button" class="try-btn" id="sketch-sample" data-i18n="demo.sketchSample">Beispiel</button>
-          <div class="sketch-sizes" role="group" data-i18n-attr="aria-label:demo.size" aria-label="Größe">
-            <button type="button" class="try-btn" data-size="16" aria-pressed="false">16</button>
-            <button type="button" class="try-btn" data-size="24" aria-pressed="false">24</button>
-            <button type="button" class="try-btn" data-size="32" aria-pressed="true">32</button>
-          </div>
-        </div>
-        <div class="pal-row" role="group" data-i18n-attr="aria-label:demo.palettes" aria-label="Paletten">
-          <button type="button" class="pal-btn" data-pal="wald" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.forest">Wald</span></button>
-          <button type="button" class="pal-btn" data-pal="abend" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.dusk">Abend</span></button>
-          <button type="button" class="pal-btn" data-pal="eis" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.ice">Eis</span></button>
-          <button type="button" class="pal-btn" data-pal="grau" aria-pressed="false"><span class="pal-chips" aria-hidden="true"></span><span data-i18n="demo.pal.gray">Grau</span></button>
-        </div>
-      </div>
-      <div class="swap-text">
-        <p class="section-lead" data-i18n="s2.lead">
-          Zeichne auf Papier, mach ein Foto davon und öffne es mit „Eigene Skizze laden …“ — die
-          Striche werden zur Kontur, geschlossene Flächen füllen sich, und die Palette bestimmst du selbst.
-        </p>
-        <ul class="facts" data-i18n-html="s2.facts">
-          <li>Dein Bild bleibt <span class="fact-key">in deinem Browser</span> — nichts wird hochgeladen.</li>
-          <li>Im Editor geht das genauso mit der <span class="fact-key">Schablone</span>, samt Feinschliff und Licht.</li>
-          <li>Das Bild merkt sich nur Nummern: <span class="fact-key">Palette tauschen</span> färbt alles um.</li>
-        </ul>
-        <a class="btn btn--primary" id="sketch-cta" href="editor.html"><span data-i18n="s2.cta">Im Editor weitermalen</span><span class="ver" data-version="web"></span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════════════════════════════════════
-       03 — Für Spiele · die Bühne füllt sich
-       ═══════════════════════════════════════════════════════════ -->
-  <section id="szene" aria-labelledby="h-szene">
-    <div class="band band--flush">
-      <p class="eyebrow" data-i18n-html="s4.eyebrow"><span class="st-num">03</span> Für Spiele</p>
-      <h2 id="h-szene" data-i18n="s4.h2">Ein Sprite kommt selten allein.</h2>
-      <p class="section-lead" data-i18n="s4.lead">
-        Eine Figur, ihr Hund, ein Vogel, ein ganzes Level: Animationen, Kacheln und eine
-        Vorlage aus einem Foto — alles für dein Spiel an einem Ort.
-      </p>
-    </div>
-
-    <!-- Reine Deko: die Bühne, auf der die Sprites landen -->
-    <div class="stage stage--wide">
-      <div class="scene" aria-hidden="true">
-        <div class="scene-sky"></div>
-        <div class="layer layer--clouds"></div>
-        <div class="layer layer--skyline"></div>
-        <div class="layer layer--deco-far"></div>
-        <div class="layer layer--deco-near"></div>
-        <div class="scene-ground"></div>
-
-        <div class="bird bird--far">
-          <img src="assets/landing/bird-a.png" alt="" width="17" height="7">
-          <img src="assets/landing/bird-b.png" alt="" width="17" height="7">
-        </div>
-
-        <div class="actor actor--walk actor--dog1" style="--x:26%; --face:-1; --range:140px; --walk-dur:34s; --h:116px; --base:12px">
-          <span class="actor-face"><img class="actor-body" src="assets/landing/dog-brown.png" alt="" width="52" height="58"></span>
-        </div>
-        <div class="actor actor--cat" style="--x:58%; --h:78px; --base:18px; --bob-dur:3.4s">
-          <span class="actor-face"><img class="actor-body" src="assets/landing/cat-gray.png" alt="" width="56" height="39"></span>
-        </div>
-        <div class="actor actor--dog2" style="--x:76%; --h:110px; --base:10px; --bob-dur:2.8s; --bob-delay:.7s">
-          <span class="actor-face"><img class="actor-body" src="assets/landing/dog-cream.png" alt="" width="53" height="55"></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="band band--flush">
-      <ul class="tools tools--three" data-i18n-html="s4.cards">
-        <li class="tool tool--anim">
-          <h3>Animation</h3>
-          <div class="filmstrip" aria-hidden="true"><div class="film-frames"><span class="ff"><img src="assets/landing/bird-a.png" alt="" width="17" height="7"></span><span class="ff"><img src="assets/landing/bird-b.png" alt="" width="17" height="7"></span><span class="ff"><img src="assets/landing/bird-a.png" alt="" width="17" height="7"></span><span class="ff"><img src="assets/landing/bird-b.png" alt="" width="17" height="7"></span></div><div class="film-play"><img class="fp-a" src="assets/landing/bird-a.png" alt="" width="17" height="7"><img class="fp-b" src="assets/landing/bird-b.png" alt="" width="17" height="7"></div></div>
-          <p>Frames, Ebenen und Tags in einer Timeline — mit Onion Skin und eigenem Tempo je Frame.</p>
-        </li>
-        <li class="tool tool--tiles">
-          <h3>Kacheln</h3>
-          <div class="tilestrip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <p>Eine Kachel anmalen, überall geändert — so entstehen Levels und Muster. Raus direkt nach Godot.</p>
-        </li>
-        <li class="tool">
-          <h3>Foto als Vorlage</h3>
-          <p>Foto laden, darüberlegen, auf wenige Farben eindampfen — die Farben aus dem Bild werden zu deiner Palette.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════════════════════════════════════
-       Mehr entdecken — die Unterseiten
-       ═══════════════════════════════════════════════════════════ -->
-  <section class="band" aria-labelledby="h-more">
-    <h2 id="h-more" data-i18n="more.h2">Mehr entdecken</h2>
-    <ul class="teasers">
-      <li><a class="teaser" href="funktionen.html">
-        <span class="teaser-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-        <span class="teaser-h" data-i18n="more.fnH">Funktionen</span>
-        <span class="teaser-p" data-i18n="more.fnP">Werkzeuge, Ebenen, Licht, Hilfslinien — alles, was der Editor kann.</span>
-      </a></li>
-      <li><a class="teaser" href="export.html">
-        <span class="teaser-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span>
-        <span class="teaser-h" data-i18n="more.exH">Export</span>
-        <span class="teaser-p" data-i18n="more.exP">Bild, GIF, Spritesheet, Godot oder fertiger Code für dein Projekt.</span>
-      </a></li>
-      <li><a class="teaser" href="desktop.html">
-        <span class="teaser-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-        <span class="teaser-h" data-i18n="more.dkH">Desktop-App</span>
-        <span class="teaser-p" data-i18n="more.dkP">spritebit für Windows — größere Flächen, aktualisiert sich selbst.</span>
-      </a></li>
+  <!-- ══ Export ═══════════════════════════════════════════════════ -->
+  <section class="band band--color band--blue" id="export" aria-labelledby="h-export">
+    <h2 id="h-export" data-i18n="out.h2">Fertig für dein Spiel</h2>
+    <div class="sheet" role="img" data-i18n-attr="aria-label:out.alt" aria-label="Spritesheet mit den acht Laufbildern der Figur"></div>
+    <ul class="points" data-i18n-html="out.points">
+      <li><h3>Bilder</h3><p>PNG, animiertes GIF und Spritesheets wie dieses hier.</p></li>
+      <li><h3>Godot</h3><p>Kacheln und ganze Levels als fertige Szene.</p></li>
+      <li><h3>Code</h3><p>Sprites und Paletten als Daten direkt für dein Projekt.</p></li>
     </ul>
+    <p class="more"><a href="export.html" data-i18n="out.more">Alle Formate ansehen</a></p>
   </section>
 
-  <section class="stage stage--closer" aria-labelledby="h-closer">
+  <!-- ══ Browser oder Desktop ═════════════════════════════════════ -->
+  <section class="band" id="windows" aria-labelledby="h-windows">
+    <h2 id="h-windows" data-i18n="win.h2">Im Browser oder als Programm</h2>
+    <div class="ways">
+      <div class="way">
+        <h3 data-i18n="win.webH">Im Browser</h3>
+        <p class="way-size" data-i18n="win.webSize">bis 1024 × 1024 Pixel</p>
+        <p data-i18n="win.webP">Nichts zu installieren. Speichert von selbst und läuft nach dem ersten Öffnen auch ohne Internet.</p>
+        <a class="btn btn--primary" href="editor.html"><span data-i18n="run.cta">Jetzt im Browser zeichnen</span><span class="ver" data-version="web"></span></a>
+        <!-- Nur sichtbar, wenn der Browser die Installation anbietet (js/pwa.js). -->
+        <button type="button" class="btn btn--ghost btn--sm" data-install hidden data-i18n-attr="title:end.installTitle" title="Installiert die Web-Version über den Browser: eigenes Fenster, Symbol im Startmenü, läuft offline. Das ist nicht die Desktop-App."><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M12 11v5M9.5 13.5h5"/></svg><span data-i18n="end.install">Als Browser-App installieren</span></button>
+      </div>
+      <div class="way way--desk">
+        <h3 data-i18n="win.deskH">Unter Windows</h3>
+        <p class="way-size" data-i18n="win.deskSize">bis 8192 × 8192 Pixel</p>
+        <p data-i18n="win.deskP">Für große Flächen. ZIP entpacken und starten; neue Versionen holst du dir mit einem Klick in der App.</p>
+        <a class="btn btn--ghost" data-link="download" data-link-soon data-link-state="download" href="#" data-i18n-attr="title:hero.ctaDownloadTitle" title="Fast dieselben Funktionen als Windows-Programm — mit Zeichenflächen bis 8192 × 8192 Pixel (im Browser bis 1024 × 1024). Aktualisiert sich selbst."><svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span data-when="ready"><span data-i18n="hero.ctaDownload">Desktop-App für Windows</span><span class="ver" data-version="desktop"></span></span><span data-when="soon" hidden><span data-i18n="hero.ctaDesktop">Desktop-App</span> <span class="soon-badge" data-i18n="soon">bald</span></span></a>
+        <a href="desktop.html#installieren" data-i18n="win.how">So installierst du sie</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage stage--closer stage--pets" aria-labelledby="h-closer">
     <div class="scene" aria-hidden="true">
       <div class="scene-sky"></div>
       <div class="layer layer--clouds"></div>
       <div class="layer layer--skyline"></div>
-      <div class="scene-scrim"></div>
+      <div class="layer layer--trees"></div>
+      <div class="scene-ground"></div>
+      <div class="pets">
+        <div class="pets-fig" data-motion="idle"><div class="fig"></div></div>
+        <img src="assets/landing/scene-dog-brown.png" alt="" width="24" height="19" loading="lazy" style="--w:24">
+        <img src="assets/landing/scene-cat.png" alt="" width="22" height="15" loading="lazy" style="--w:22">
+        <img src="assets/landing/scene-dog-cream.png" alt="" width="21" height="19" loading="lazy" style="--w:21">
+      </div>
     </div>
 
     <div class="stage-inner closer-inner">
@@ -389,13 +295,8 @@
         deinen ersten Pixel.
       </p>
       <div class="cta-row">
-        <a class="btn btn--primary btn--lg" href="editor.html"><span data-i18n="nav.open">Editor öffnen</span><span class="ver" data-version="web"></span></a>
-        <!-- Nur sichtbar, wenn der Browser die Installation anbietet (js/pwa.js). -->
+        <a class="btn btn--primary btn--lg" href="editor.html"><span data-i18n="run.cta">Jetzt im Browser zeichnen</span><span class="ver" data-version="web"></span></a>
       </div>
-      <div class="cta-sub">
-        <button type="button" class="btn btn--ghost btn--sm" data-install hidden data-i18n-attr="title:end.installTitle" title="Installiert die Web-Version über den Browser: eigenes Fenster, Symbol im Startmenü, läuft offline. Das ist nicht die Desktop-App."><svg class="btn-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M12 11v5M9.5 13.5h5"/></svg><span data-i18n="end.install">Als Browser-App installieren</span></button>
-      </div>
-      <p class="note" data-i18n="end.note">Einmal geöffnet, läuft alles auch ohne Internet — sogar der PDF-Export. Als Browser-App installiert, startet spritebit wie ein eigenes Programm.</p>
     </div>
   </section>
 
@@ -464,9 +365,8 @@
 <script src="js/landing-i18n.js"></script>
 <script src="js/landing-fx.js"></script>
 <script src="js/bitty.js"></script>
-<!-- Demos der Abschnitte 01 und 02 — Module, laufen nach dem Parsen (window.Bitty steht dann schon). -->
+<!-- Das Raster zum Ausprobieren — ein Modul, läuft nach dem Parsen (window.Bitty steht dann schon). -->
 <script type="module" src="js/landing-paint.js"></script>
-<script type="module" src="js/landing-sketch.js"></script>
 <script src="js/pwa.js"></script>
 
 </body>
